@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Secrets, local database, logs & binaries (JANGAN di-push ke GitHub!)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.db.before_restore
+data/*.sqlite3*
+data/backups/
+data/.cookie_secret
+data/current_online_url.txt
+data/*.log
+data/_test_tmp/
+.env
+cloudflared.exe
+
+# Conversation logs
+riwayat_percakapan/

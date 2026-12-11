@@ -1,0 +1,22 @@
+services:
+  tci-cctv-monitor:
+    build: .
+    container_name: tci-cctv-monitor
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8787}:8787"
+    environment:
+      TZ: Asia/Jakarta
+      HOST: "0.0.0.0"
+      PORT: "8787"
+      TCI_DATA_DIR: /app/data
+      # Opsional: isi jika ingin bootstrap otomatis saat pertama kali deploy di Cloud
+      # TCI_TEAM_ACCESS_CODE: "tci2026"
+      # TCI_COOKIE_SECRET: "ganti-dengan-string-acak-panjang"
+      # PUBLIC_BASE_URL: "https://cctv.domainanda.com"
+      # TCI_HIK_USERNAME: ""
+      # TCI_HIK_PASSWORD: ""
+      # TCI_FONNTE_TOKEN: ""
+      # TCI_FONNTE_TARGET: ""
+    volumes:
+      - ./data:/app/data

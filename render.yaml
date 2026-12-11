@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: tci-cctv-monitor
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    disk:
+      name: tci-cctv-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: TZ
+        value: Asia/Jakarta
+      - key: HOST
+        value: 0.0.0.0
+      - key: TCI_DATA_DIR
+        value: /var/data
+      - key: TCI_COOKIE_SECRET
+        generateValue: true
+      - key: TCI_TEAM_ACCESS_CODE
+        sync: false
+      - key: TCI_HIK_USERNAME
+        sync: false
+      - key: TCI_HIK_PASSWORD
+        sync: false
+      - key: TCI_FONNTE_TOKEN
+        sync: false
+      - key: TCI_FONNTE_TARGET
+        sync: false
