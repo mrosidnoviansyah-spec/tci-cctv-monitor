@@ -5,6 +5,9 @@ services:
     restart: unless-stopped
     ports:
       - "${PORT:-8787}:8787"
+    env_file:
+      - path: .env
+        required: false
     environment:
       TZ: Asia/Jakarta
       HOST: "0.0.0.0"
