@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.git/
+.env
+cloudflared.exe
+*.bat
+*.vbs
+*.ps1
+data/
+riwayat_percakapan/
+*.log

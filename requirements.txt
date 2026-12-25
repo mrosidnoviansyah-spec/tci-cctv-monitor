@@ -1,0 +1,6 @@
+requests>=2.31.0
+httpx>=0.27.0
+hikconnect>=1.3.0
+neonize>=0.12.0
+qrcode>=8.0
+pillow>=10.0.0
