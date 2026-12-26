@@ -1191,13 +1191,42 @@ def smart_auto_match_and_apply(
     apply_to_db: bool = True,
     report_date: Optional[str] = None,
     db_path: str = DB_PATH,
+    account_id: str = "default",
+    only_unmapped: bool = False,
 ) -> Dict[str, Any]:
-    branches = [
-        b
-        for b in get_all_branches_with_cameras(db_path)
-        if (b.get("account_id") or "default") == "default"
-    ]
-    devices = list(inventory.values())
+    all_branches = get_all_branches_with_cameras(db_path)
+    settings = get_settings(db_path)
+    valid_acc_ids = {
+        a.get("id", "default")
+        for a in (settings.get("hikconnect_accounts") or [])
+        if (a.get("username") or "").strip() and (a.get("password") or "").strip()
+    }
+
+    # Serials already mapped to branches we should NOT steal from
+    locked_serials: Set[str] = set()
+    branches: List[Dict[str, Any]] = []
+    for b in all_branches:
+        if (b.get("check_mode") or "hikconnect").lower() != "hikconnect":
+            continue
+        b_acc = b.get("account_id") or "default"
+        b_serials = [s.strip() for s in (b.get("device_serial") or "").split(",") if s.strip()]
+        has_valid_serial_in_inv = bool(b_serials) and any(s in inventory for s in b_serials)
+
+        if only_unmapped:
+            if b_serials and (b_acc in valid_acc_ids) and (b_acc != account_id or has_valid_serial_in_inv):
+                if b_acc == account_id:
+                    locked_serials.update(b_serials)
+                continue
+            # Eligible if unmapped OR pointing to an unconfigured account (e.g., empty "default")
+            if (not b_serials) or (b_acc not in valid_acc_ids) or (b_acc == account_id and not has_valid_serial_in_inv):
+                branches.append(b)
+        else:
+            if b_acc == account_id or (not b_serials and b_acc not in valid_acc_ids):
+                branches.append(b)
+            elif b_serials:
+                locked_serials.update(b_serials)
+
+    devices = [d for d in inventory.values() if d["serial"] not in locked_serials]
 
     candidates: List[Tuple[float, str, str, List[str]]] = []
     for dev in devices:
@@ -1210,7 +1239,7 @@ def smart_auto_match_and_apply(
 
     candidates.sort(key=lambda x: x[0], reverse=True)
 
-    assigned_serials: Set[str] = set()
+    assigned_serials: Set[str] = set(locked_serials)
     assigned_branches: Set[str] = set()
     pairings: List[Dict[str, Any]] = []
 
@@ -1246,7 +1275,7 @@ def smart_auto_match_and_apply(
                     "device_serial": serial,
                     "active_channels": chosen_channels,
                     "nvr_total_channels": len(dev.get("all_channels") or []),
-                    "account_id": "default",
+                    "account_id": account_id,
                 },
                 db_path=db_path,
             )
@@ -1434,6 +1463,22 @@ def run_all_branches_check_sync(
         for b in branches
         if b["check_mode"] == "hikconnect"
     }
+    # Include all configured Hik-Connect accounts if any branch is unmapped or points to an unconfigured account
+    valid_acc_ids = {
+        a.get("id", "default")
+        for a in settings.get("hikconnect_accounts", [])
+        if (a.get("username") or "").strip() and (a.get("password") or "").strip()
+    }
+    has_unmapped = any(
+        b["check_mode"] == "hikconnect"
+        and (
+            not (b.get("device_serial") or "").strip()
+            or (b.get("account_id") or "default") not in valid_acc_ids
+        )
+        for b in branches
+    )
+    if has_unmapped:
+        needed_account_ids |= valid_acc_ids
 
     account_inventories: Dict[str, Dict[str, Dict[str, Any]]] = {}
     account_errors: Dict[str, str] = {}
@@ -1449,29 +1494,39 @@ def run_all_branches_check_sync(
             logger.error("Gagal menarik data Hik-Connect (%s): %s", acc_id, exc)
             account_errors[acc_id] = str(exc)
 
-    # Auto-match any default-account branch that is unmapped OR whose serial isn't found in default Hik-Connect inventory
+    # Auto-match unmapped branches or branches whose serial isn't found across all configured Hik-Connect accounts
     auto_matched_count = 0
-    default_inv = account_inventories.get("default")
-    if default_inv and not only_branch_id:
-        needs_automatch = any(
-            b["check_mode"] == "hikconnect"
-            and (b.get("account_id") or "default") == "default"
-            and (
-                not (b.get("device_serial") or "").strip()
-                or all(
-                    s.strip() not in default_inv
-                    for s in (b.get("device_serial") or "").split(",")
-                    if s.strip()
+    if account_inventories and not only_branch_id:
+        for acc_id, inv in account_inventories.items():
+            if not inv:
+                continue
+            needs_automatch = any(
+                b["check_mode"] == "hikconnect"
+                and (
+                    not (b.get("device_serial") or "").strip()
+                    or (b.get("account_id") or "default") not in valid_acc_ids
+                    or (
+                        (b.get("account_id") or "default") == acc_id
+                        and all(
+                            s.strip() not in inv
+                            for s in (b.get("device_serial") or "").split(",")
+                            if s.strip()
+                        )
+                    )
                 )
+                for b in branches
             )
-            for b in branches
-        )
-        if needs_automatch:
-            mres = smart_auto_match_and_apply(
-                default_inv, apply_to_db=True, report_date=report_date, db_path=db_path
-            )
-            auto_matched_count = mres["matched_count"]
-            branches = get_all_branches_with_cameras(db_path)
+            if needs_automatch:
+                mres = smart_auto_match_and_apply(
+                    inv,
+                    apply_to_db=True,
+                    report_date=report_date,
+                    db_path=db_path,
+                    account_id=acc_id,
+                    only_unmapped=True,
+                )
+                auto_matched_count += mres["matched_count"]
+                branches = get_all_branches_with_cameras(db_path)
 
     if only_branch_id:
         branches = [b for b in branches if b["id"] == only_branch_id]
@@ -1709,6 +1764,50 @@ def run_all_branches_check_sync(
     }
 
 
+def _ensure_unmapped_branches_matched_sync(
+    acc_by_id: Dict[str, Dict[str, Any]],
+    branches: List[Dict[str, Any]],
+    db_path: str = DB_PATH,
+) -> int:
+    """
+    If any target Hik-Connect branch lacks a mapped `device_serial` (or points to
+    an unconfigured account like empty 'default'), automatically discovers devices
+    from configured Hik-Connect accounts and maps them in SQLite before running
+    storage / playback checks.
+    """
+    if not acc_by_id:
+        return 0
+    needs_match = any(
+        (b.get("check_mode") or "hikconnect").lower() == "hikconnect"
+        and (
+            not (b.get("device_serial") or "").strip()
+            or (b.get("account_id") or "default") not in acc_by_id
+        )
+        for b in branches
+    )
+    if not needs_match:
+        return 0
+
+    matched_total = 0
+    for aid, acc_cfg in acc_by_id.items():
+        try:
+            inv = hikconnect_pool.fetch_account_inventory_sync(acc_cfg)
+            if not inv:
+                continue
+            mres = smart_auto_match_and_apply(
+                inv,
+                apply_to_db=True,
+                report_date=None,
+                db_path=db_path,
+                account_id=aid,
+                only_unmapped=True,
+            )
+            matched_total += int(mres.get("matched_count") or 0)
+        except Exception as exc:
+            logger.warning("Auto-match Hik-Connect (%s) sebelum cek NVR gagal: %s", aid, exc)
+    return matched_total
+
+
 def run_historical_playback_check_sync(
     target_date: str,
     only_branch_id: Optional[str] = None,
@@ -1727,6 +1826,11 @@ def run_historical_playback_check_sync(
 
     accounts = settings.get("hikconnect_accounts") or []
     acc_by_id = {a.get("id", "default"): a for a in accounts if a.get("username") and a.get("password")}
+
+    if _ensure_unmapped_branches_matched_sync(acc_by_id, branches, db_path=db_path) > 0:
+        branches = get_all_branches_with_cameras(db_path)
+        if only_branch_id:
+            branches = [b for b in branches if b["id"] == only_branch_id]
 
     by_acc: Dict[str, List[Dict[str, Any]]] = {}
     for b in branches:
@@ -1810,28 +1914,61 @@ def run_all_nvr_storage_check_sync(
         if a.get("username") and a.get("password")
     }
 
+    auto_matched = _ensure_unmapped_branches_matched_sync(
+        acc_by_id, branches, db_path=db_path
+    )
+    if auto_matched > 0:
+        branches = get_all_branches_with_cameras(db_path)
+        if only_branch_id:
+            branches = [b for b in branches if b["id"] == only_branch_id]
+
     by_acc: Dict[str, List[Dict[str, Any]]] = {}
+    skipped_details: List[Dict[str, Any]] = []
     for b in branches:
-        if (b.get("check_mode") or "hikconnect").lower() == "hikconnect" and (
-            b.get("device_serial") or ""
-        ).strip():
+        mode = (b.get("check_mode") or "hikconnect").lower()
+        serial = (b.get("device_serial") or "").strip()
+        if mode == "hikconnect" and serial:
             aid = b.get("account_id") or "default"
             if aid not in acc_by_id and acc_by_id:
                 aid = next(iter(acc_by_id.keys()))
             if aid in acc_by_id:
                 by_acc.setdefault(aid, []).append(b)
+            else:
+                skipped_details.append(
+                    {
+                        "branch_id": b["id"],
+                        "short_name": b["short_name"],
+                        "status": "skipped",
+                        "message": "Akun Hik-Connect belum diisi (buka tab Pengaturan / Pemetaan NVR).",
+                    }
+                )
+        else:
+            skipped_details.append(
+                {
+                    "branch_id": b["id"],
+                    "short_name": b["short_name"],
+                    "status": "skipped",
+                    "message": (
+                        "Serial Number (SN) NVR belum terpetakan di Hik-Connect."
+                        if not serial
+                        else f"Mode cek cabang ini bukan Hik-Connect ({mode})."
+                    ),
+                }
+            )
 
     if not by_acc:
         return {
-            "has_hikconnect": False,
+            "has_hikconnect": bool(acc_by_id),
+            "auto_matched": auto_matched,
             "checked_ok": 0,
             "errors": 0,
-            "details": [],
+            "skipped": len(skipped_details),
+            "details": skipped_details,
         }
 
     checked_ok = 0
     errors = 0
-    details: List[Dict[str, Any]] = []
+    details: List[Dict[str, Any]] = list(skipped_details)
 
     for aid, acc_branches in by_acc.items():
         res = hikconnect_pool.check_storage_all_sync(acc_by_id[aid], acc_branches)
@@ -1849,6 +1986,7 @@ def run_all_nvr_storage_check_sync(
                         "storage_text": saved["storage_text"],
                         "estimated_days": saved["estimated_days"],
                         "actual_days": saved["actual_days"],
+                        "camera_count": saved["camera_count"],
                     }
                 )
             elif item["status"] == "error":
@@ -1864,7 +2002,9 @@ def run_all_nvr_storage_check_sync(
 
     return {
         "has_hikconnect": True,
+        "auto_matched": auto_matched,
         "checked_ok": checked_ok,
         "errors": errors,
+        "skipped": len(skipped_details),
         "details": details,
     }

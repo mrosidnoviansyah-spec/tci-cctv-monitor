@@ -36,10 +36,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 from database import (
     DB_PATH,
+    get_all_branches_with_cameras,
     get_all_device_storage,
     get_settings,
     get_weekly_recap,
+    has_archive_for_date,
 )
+from report_formatter import build_daily_report
 
 BULAN_ID = [
     "",
@@ -506,6 +509,8 @@ def resolve_target_week_start(
     mode = (week_mode or "previous_week").strip().lower()
     if mode == "current_week":
         return current_monday.strftime("%Y-%m-%d")
+    if mode == "next_week":
+        return (current_monday + timedelta(days=7)).strftime("%Y-%m-%d")
     return (current_monday - timedelta(days=7)).strftime("%Y-%m-%d")
 
 
@@ -900,11 +905,92 @@ def build_weekly_email_package(
 
     weekly = get_weekly_recap(week_start=target_monday, db_path=db_path)
     storage = get_all_device_storage(db_path=db_path)
+    branches_live = get_all_branches_with_cameras(db_path=db_path)
 
     week_start = weekly["week_start"]
     week_end = weekly["week_end"]
     period_title = _format_period_full_id(week_start, week_end)
     period_upper = period_title.upper()
+    _now_dt = datetime.now()
+    today_iso = _now_dt.strftime("%Y-%m-%d")
+    generated_at_str = f"{_now_dt.day:02d} {BULAN_ID[_now_dt.month]} {_now_dt.year} {_now_dt.strftime('%H:%M')} WIB"
+
+    # Weekly summary metrics
+    wk_sum = weekly.get("summary") or {}
+    wk_overall_pct = weekly.get("overall_average_pct")
+    wk_overall_str = f"{wk_overall_pct:.1f}%" if wk_overall_pct is not None else "-"
+    rec_days_list = [d for d in (weekly.get("daily_overall") or []) if d.get("percentage") is not None]
+    wk_recorded_days = len(rec_days_list)
+    last_rec_day = rec_days_list[-1] if rec_days_list else None
+    last_rec_date = last_rec_day["date"] if last_rec_day else None
+    wk_best = wk_sum.get("best_branch")
+    wk_worst = wk_sum.get("worst_branch")
+    wk_target = int(weekly.get("target_pct") or 90)
+    wk_meeting_cnt = int(wk_sum.get("meeting_target_count") or 0)
+
+    is_future_week = week_start > today_iso
+    is_current_week = week_start <= today_iso <= week_end
+
+    # Synchronize camera ON/OFF & defect counts to the selected week period!
+    total_nvrs_live = len(branches_live)
+    online_nvrs_live = sum(1 for b in branches_live if b.get("nvr_online", 1))
+    offline_nvrs_live = max(0, total_nvrs_live - online_nvrs_live)
+    total_slots = sum(int(b.get("nvr_total_channels") or b.get("total_cameras") or 0) for b in branches_live)
+    live_cams_count = sum(int(b.get("total_cameras") or 0) for b in branches_live)
+
+    defect_has_data = False
+    defect_period_label = ""
+    asset_card_title = "Aset &amp; Kamera"
+    total_cams_period = live_cams_count
+    online_cams_period: Optional[int] = None
+    offline_cams_period: Optional[int] = None
+    period_uptime_pct: Optional[float] = None
+    temuan_cnt = 0
+    pending_cnt = 0
+    selesai_cnt = 0
+
+    if is_current_week:
+        daily_rep = build_daily_report(report_date=None, db_path=db_path)
+        daily_sum = daily_rep.get("summary") or {}
+        total_cams_period = int(daily_sum.get("total_cameras") or live_cams_count)
+        online_cams_period = int(daily_sum.get("total_online") or 0)
+        offline_cams_period = int(daily_sum.get("total_offline") or 0)
+        period_uptime_pct = round((online_cams_period / total_cams_period) * 100, 1) if total_cams_period > 0 else 0.0
+        temuan_cnt = int(daily_sum.get("temuan_count") or 0)
+        pending_cnt = int(daily_sum.get("pending_count") or 0)
+        selesai_cnt = int(daily_sum.get("selesai_count") or 0)
+        defect_has_data = True
+        defect_period_label = "Live Hari Ini"
+        asset_card_title = "Aset &amp; Kamera (Live)"
+    elif last_rec_date and has_archive_for_date(last_rec_date, db_path=db_path):
+        daily_rep = build_daily_report(report_date=last_rec_date, db_path=db_path)
+        daily_sum = daily_rep.get("summary") or {}
+        total_cams_period = int(daily_sum.get("total_cameras") or live_cams_count)
+        online_cams_period = int(daily_sum.get("total_online") or 0)
+        offline_cams_period = int(daily_sum.get("total_offline") or 0)
+        period_uptime_pct = round((online_cams_period / total_cams_period) * 100, 1) if total_cams_period > 0 else 0.0
+        temuan_cnt = int(daily_sum.get("temuan_count") or 0)
+        pending_cnt = int(daily_sum.get("pending_count") or 0)
+        selesai_cnt = int(daily_sum.get("selesai_count") or 0)
+        defect_has_data = True
+        defect_period_label = f"per {last_rec_day['short_label']}"
+        asset_card_title = f"Aset &amp; Kamera ({html.escape(last_rec_day['short_label'])})"
+    elif last_rec_day:
+        total_cams_period = int(last_rec_day.get("total") or live_cams_count)
+        online_cams_period = int(last_rec_day.get("online") or 0)
+        offline_cams_period = max(0, total_cams_period - online_cams_period)
+        period_uptime_pct = float(last_rec_day.get("percentage") or 0.0)
+        defect_has_data = False
+        defect_period_label = f"per {last_rec_day['short_label']}"
+        asset_card_title = f"Aset &amp; Kamera ({html.escape(last_rec_day['short_label'])})"
+    else:
+        defect_has_data = False
+        defect_period_label = "Periode belum berjalan" if is_future_week else "Belum ada arsip"
+        asset_card_title = "Aset Terdaftar (Live)"
+
+    used_slots = live_cams_count
+    unused_slots = max(0, total_slots - used_slots)
+    slot_util_pct = round((used_slots / total_slots) * 100, 1) if total_slots > 0 else 0.0
 
     subject_tpl = str(
         cfg.get("email_subject_template")
@@ -919,60 +1005,118 @@ def build_weekly_email_package(
     greeting = str(cfg.get("email_greeting") or "Dear Pak Yanti,").strip()
     intro_tpl = str(
         cfg.get("email_intro_text")
-        or "Berikut saya kirimkan laporan mingguan performa cctv & penyimpanan rekaman cctv by Device & by Cloud, periode {PERIODE}."
+        or "Berikut saya kirimkan laporan mingguan performa CCTV & penyimpanan rekaman CCTV by Device & by Cloud, periode {PERIODE}."
     ).strip()
     intro_text = intro_tpl.replace("{PERIODE}", period_title).replace("{PERIODE_UPPER}", period_upper)
 
-    # Dynamic performance conclusion matching user's manual report format
-    below_rows = [r for r in (weekly.get("rows") or []) if r.get("is_below_target")]
+    # Dynamic performance conclusion synchronized with selected week period
+    below_rows = sorted(
+        [r for r in (weekly.get("rows") or []) if r.get("is_below_target")],
+        key=lambda r: (r.get("average_pct") if r.get("average_pct") is not None else 999.0),
+    )
     total_nvrs_recap = len(weekly.get("rows") or [])
     low_count = len(below_rows)
-    low_names = ", ".join(r.get("nvr_label") or r.get("short_name") or "" for r in below_rows)
+    low_names_with_pct = ", ".join(
+        f"{r.get('nvr_label') or r.get('short_name') or ''} ({r.get('average_int')}%)"
+        if r.get("average_int") is not None
+        else (r.get("nvr_label") or r.get("short_name") or "")
+        for r in below_rows
+    )
     custom_perf_note = str(cfg.get("email_perf_note") or "").strip()
 
     if custom_perf_note:
         perf_conclusion = (
             custom_perf_note.replace("{JUMLAH_LOW}", str(low_count))
-            .replace("{DAFTAR_LOW}", low_names or "-")
+            .replace("{DAFTAR_LOW}", low_names_with_pct or "-")
             .replace("{TOTAL_NVR}", str(total_nvrs_recap))
+            .replace("{RATA_RATA}", wk_overall_str)
+            .replace("{HARI_TERCATAT}", f"{wk_recorded_days}/7")
         )
+    elif wk_recorded_days == 0:
+        if is_future_week:
+            perf_conclusion = (
+                f"Kesimpulan Performa CCTV: Periode {period_title} belum berjalan (0 dari 7 hari tercatat). "
+                f"Ringkasan performa dan persentase kamera online akan terisi otomatis setelah pengecekan harian berjalan."
+            )
+        else:
+            perf_conclusion = (
+                f"Kesimpulan Performa CCTV: Belum ada data recap performa kamera yang tercatat untuk "
+                f"periode {period_title} (0 dari 7 hari tercatat)."
+            )
     elif low_count > 0:
+        defect_clause = (
+            f" (status {defect_period_label}: {temuan_cnt} temuan baru, {pending_cnt} pending, {selesai_cnt} selesai diperbaiki)"
+            if defect_has_data
+            else ""
+        )
         perf_conclusion = (
-            f"Kesimpulan Performa CCTV : ada {low_count} NVR yang presentase camera online dibawah 90% "
-            f"({low_names}) disebabkan camera offline berhari hari atau 1 hari full offline, seperti gambar diatas, "
-            f"semua masih dalam proses pending perbaikan, jadwal perbaikan sudah diatur oleh IT Support."
+            f"Kesimpulan Performa CCTV: Rata-rata uptime mingguan All Branch mencapai {wk_overall_str} "
+            f"({wk_meeting_cnt}/{total_nvrs_recap} NVR memenuhi target ≥{wk_target}%, {wk_recorded_days} dari 7 hari tercatat). "
+            f"Terdapat {low_count} NVR dengan persentase kamera online di bawah {wk_target}%, yaitu "
+            f"{low_names_with_pct}, yang disebabkan kamera offline berhari-hari atau 1 hari penuh "
+            f"seperti pada tabel di atas{defect_clause}. Seluruh temuan sedang dalam proses tindak lanjut dan "
+            f"jadwal perbaikan telah diatur oleh tim IT Support."
         )
     else:
         perf_conclusion = (
-            f"Kesimpulan Performa CCTV : Seluruh {total_nvrs_recap} NVR mencapai persentase camera online "
-            f"diatas atau sama dengan 90% pada periode {period_title}."
+            f"Kesimpulan Performa CCTV: Seluruh {total_nvrs_recap} NVR mencapai persentase kamera online "
+            f"di atas atau sama dengan {wk_target}% (rata-rata All Branch {wk_overall_str} dari {wk_recorded_days}/7 hari tercatat) "
+            f"pada periode {period_title}."
         )
 
-    # Dynamic storage conclusion
+    # Dynamic storage conclusion (now includes HDD hardware issues + exact actual/estimated days!)
     st_sum = storage.get("summary") or {}
+    st_rows = storage.get("rows") or []
+    st_row_by_short = {r.get("short_name"): r for r in st_rows}
+    st_last_checked = str(storage.get("last_checked_at") or "").replace("T", " ")
+
     cloud_note = str(cfg.get("email_storage_cloud_note") or "Backup berjalan sesuai periode").strip()
     custom_device_note = str(cfg.get("email_storage_device_note") or "").strip()
     if custom_device_note:
         device_note = custom_device_note
     else:
+        hdd_issue_names = st_sum.get("hdd_issue_names") or []
         short_names = st_sum.get("short_retention_names") or []
         below_est_names = st_sum.get("below_est_names") or []
         parts: List[str] = []
+        if hdd_issue_names:
+            issue_items = []
+            for n in hdd_issue_names:
+                rr = st_row_by_short.get(n) or {}
+                issue_items.append(f"{n} ({rr.get('storage_text') or 'HDD bermasalah'})")
+            parts.append(f"Perlu pengecekan fisik HDD pada {', '.join(issue_items)}")
         if short_names:
-            parts.append(f"Retensi aktual < 30 hari pada {', '.join(short_names)}")
+            short_items = []
+            for n in short_names:
+                rr = st_row_by_short.get(n) or {}
+                ad = rr.get("actual_days")
+                short_items.append(f"{n} ({ad} hari)" if ad is not None else n)
+            parts.append(f"Retensi aktual < 30 hari pada {', '.join(short_items)}")
         if below_est_names:
-            only_below = [n for n in below_est_names if n not in short_names]
+            only_below = [n for n in below_est_names if n not in short_names and n not in hdd_issue_names]
             if only_below:
-                parts.append(f"Aktual < estimasi pada {', '.join(only_below)}")
+                below_items = []
+                for n in only_below:
+                    rr = st_row_by_short.get(n) or {}
+                    ad = rr.get("actual_days")
+                    ed = rr.get("estimated_days")
+                    below_items.append(f"{n} ({ad}/{ed} hari)" if ad is not None and ed else n)
+                parts.append(f"Aktual < estimasi pada {', '.join(below_items)}")
         if parts:
             device_note = "; ".join(parts)
         else:
             device_note = f"Seluruh {st_sum.get('total_nvrs', 0)} NVR berjalan normal sesuai estimasi penyimpanan"
 
-    closing = str(cfg.get("email_closing") or "Demikian saya sampaikan Terima kasih").strip()
+    closing = str(cfg.get("email_closing") or "Demikian saya sampaikan. Terima kasih.").strip()
     signature = str(
         cfg.get("email_signature")
         or "Best Regards,\nMoch. Rosid Noviansyah || IT\n\nPT Transcon Indonesia - Surabaya\nJl. Rajawali No.107, Krembangan,\nKec. Krembangan, Surabaya"
+    ).strip()
+    portal_url = (
+        os.environ.get("TAILSCALE_PUBLIC_URL")
+        or os.environ.get("PUBLIC_BASE_URL")
+        or os.environ.get("CLOUDFLARE_PUBLIC_URL")
+        or ""
     ).strip()
 
     # Render both PNG screenshots & apply any user overrides (edit/replace/delete) + custom uploads
@@ -1073,36 +1217,171 @@ def build_weekly_email_package(
         recap_cid_attr = ' data-tci-cid="recap_mingguan_img"' if editable_markers else ""
         storage_cid_attr = ' data-tci-cid="device_storage_img"' if editable_markers else ""
 
+        st_total_tb = st_sum.get("total_storage_tb", 0)
+        st_total_hdd = st_sum.get("total_hdd_count", 0)
+        st_checked_nvrs = st_sum.get("checked_nvrs", 0)
+        st_total_nvrs = st_sum.get("total_nvrs", total_nvrs_live)
+        st_avg_est = st_sum.get("avg_estimated_days")
+        st_avg_act = st_sum.get("avg_actual_days")
+        st_avg_est_str = f"{st_avg_est} hari" if st_avg_est is not None else "-"
+        st_avg_act_str = f"{st_avg_act} hari" if st_avg_act is not None else "-"
+        hdd_issue_cnt = len(st_sum.get("hdd_issue_names") or [])
+
+        wk_avg_color = (
+            "#64748b"
+            if wk_recorded_days == 0
+            else ("#dc2626" if (wk_overall_pct is not None and wk_overall_pct < wk_target) else "#059669")
+        )
+        asset_status_line = (
+            f'<span style="color:#059669;font-weight:700;">{online_cams_period} ON ({period_uptime_pct}%)</span> &bull; '
+            f'<span style="color:#dc2626;font-weight:700;">{offline_cams_period} OFF</span>'
+            if online_cams_period is not None
+            else '<span style="color:#64748b;">Menunggu data periode ini</span>'
+        )
+        wk_sub_line = (
+            f'<b>{wk_meeting_cnt}/{total_nvrs_recap} NVR</b> &ge; {wk_target}% &bull; <span style="color:#dc2626;font-weight:700;">{low_count} &lt; {wk_target}%</span>'
+            if wk_recorded_days > 0
+            else f'<span style="color:#64748b;">{"Periode belum berjalan" if is_future_week else "Belum ada data minggu ini"}</span>'
+        )
+        defect_title_val = (
+            f'{temuan_cnt} Temuan Baru'
+            if defect_has_data
+            else '-'
+        )
+        defect_sub_line = (
+            f'Pending (&gt;1h): <b>{pending_cnt}</b> &bull; Selesai: <span style="color:#0284c7;font-weight:700;">{selesai_cnt}</span>'
+            if defect_has_data
+            else f'<span style="color:#64748b;">{html.escape(defect_period_label)}</span>'
+        )
+        defect_card_hdr = (
+            f'Status Defect ({html.escape(defect_period_label)})'
+            if defect_has_data
+            else 'Status Defect Periode'
+        )
+        best_html = (
+            f'<span style="color:#059669;font-weight:700;">&#9650; Tertinggi: {html.escape(str(wk_best["name"]))} ({wk_best["average_pct"]}%)</span>'
+            if wk_best and wk_recorded_days > 0
+            else '<span style="color:#64748b;">Tertinggi: -</span>'
+        )
+        worst_html = (
+            f'<span style="color:#dc2626;font-weight:700;">&#9660; Terendah: {html.escape(str(wk_worst["name"]))} ({wk_worst["average_pct"]}%)</span>'
+            if wk_worst and wk_recorded_days > 0
+            else '<span style="color:#64748b;">Terendah: -</span>'
+        )
+
         blocks: List[str] = [
-            '<!DOCTYPE html><html><body style="margin:0;padding:16px;background:#ffffff;color:#111827;font-family:\'Segoe UI\',Arial,sans-serif;font-size:13.5px;line-height:1.55;">',
-            f'<p{_df("greeting")} style="margin:0 0 12px 0;">{html.escape(greeting)}</p>',
-            f'<p{_df("intro")} style="margin:0 0 16px 0;">{html.escape(intro_text)}</p>',
+            '<!DOCTYPE html><html><body style="margin:0;padding:18px;background:#f8fafc;color:#111827;font-family:\'Segoe UI\',Arial,sans-serif;font-size:13.5px;line-height:1.58;">',
+            '<div style="max-width:920px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">',
+            # Corporate Header Strip
+            f'<div{img_wrap_attr} style="background:#0f172a;color:#ffffff;padding:16px 22px;border-bottom:4px solid #0284c7;">'
+            '<div style="font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#38bdf8;font-weight:700;">PT TRANSCON INDONESIA &bull; IT INFRASTRUCTURE &amp; SECURITY</div>'
+            '<div style="font-size:17px;font-weight:800;margin-top:3px;color:#ffffff;">Laporan Mingguan Performa &amp; Storage CCTV All Branch</div>'
+            f'<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">Periode: <b style="color:#ffffff;">{html.escape(period_title)}</b> &nbsp;|&nbsp; Diperbarui: {html.escape(generated_at_str)}</div>'
+            '</div>',
+            '<div style="padding:20px 22px;">',
+            f'<p{_df("greeting")} style="margin:0 0 10px 0;font-weight:600;color:#0f172a;">{html.escape(greeting)}</p>',
+            f'<p{_df("intro")} style="margin:0 0 16px 0;color:#334155;">{html.escape(intro_text)}</p>',
+            # Executive Summary KPI Table (Email-safe 4 columns)
+            f'<div{img_wrap_attr} style="margin:0 0 12px 0;">'
+            '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:8px 0;margin:0 -8px;">'
+            '<tr>'
+            f'<td width="25%" valign="top" style="background:#f8fafc;border:1px solid #cbd5e1;border-top:3px solid #2563eb;border-radius:8px;padding:10px 12px;">'
+            f'<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.4px;color:#64748b;font-weight:700;">{asset_card_title}</div>'
+            f'<div style="font-size:17px;font-weight:800;color:#0f172a;margin-top:3px;">{total_nvrs_live} NVR &bull; {total_cams_period} Cam</div>'
+            f'<div style="font-size:11.5px;color:#334155;margin-top:3px;">{asset_status_line}</div>'
+            f'<div style="font-size:11px;color:#64748b;margin-top:2px;">NVR Live: {online_nvrs_live} Online, {offline_nvrs_live} Offline</div>'
+            '</td>'
+            f'<td width="25%" valign="top" style="background:#f8fafc;border:1px solid #cbd5e1;border-top:3px solid {wk_avg_color};border-radius:8px;padding:10px 12px;">'
+            '<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.4px;color:#64748b;font-weight:700;">Uptime Mingguan</div>'
+            f'<div style="font-size:17px;font-weight:800;color:{wk_avg_color};margin-top:3px;">{html.escape(wk_overall_str)}</div>'
+            f'<div style="font-size:11.5px;color:#334155;margin-top:3px;">{wk_sub_line}</div>'
+            f'<div style="font-size:11px;color:#64748b;margin-top:2px;">Tercatat: {wk_recorded_days} dari 7 hari</div>'
+            '</td>'
+            f'<td width="25%" valign="top" style="background:#f8fafc;border:1px solid #cbd5e1;border-top:3px solid {"#f59e0b" if defect_has_data else "#64748b"};border-radius:8px;padding:10px 12px;">'
+            f'<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.4px;color:#64748b;font-weight:700;">{defect_card_hdr}</div>'
+            f'<div style="font-size:17px;font-weight:800;color:{"#b45309" if defect_has_data else "#64748b"};margin-top:3px;">{defect_title_val}</div>'
+            f'<div style="font-size:11.5px;color:#334155;margin-top:3px;">{defect_sub_line}</div>'
+            f'<div style="font-size:11px;color:#64748b;margin-top:2px;">Slot Channel: {used_slots}/{total_slots} ({slot_util_pct}%)</div>'
+            '</td>'
+            f'<td width="25%" valign="top" style="background:#f8fafc;border:1px solid #cbd5e1;border-top:3px solid #06b6d4;border-radius:8px;padding:10px 12px;">'
+            '<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.4px;color:#64748b;font-weight:700;">Storage &amp; Record (Live)</div>'
+            f'<div style="font-size:17px;font-weight:800;color:#0369a1;margin-top:3px;">{st_total_tb} TB ({st_total_hdd} HDD)</div>'
+            f'<div style="font-size:11.5px;color:#334155;margin-top:3px;">Aktual: <b>{html.escape(st_avg_act_str)}</b> &bull; Est: {html.escape(st_avg_est_str)}</div>'
+            f'<div style="font-size:11px;color:{"#dc2626;font-weight:700" if hdd_issue_cnt else "#64748b"};margin-top:2px;">'
+            + (f'{hdd_issue_cnt} NVR HDD Bermasalah' if hdd_issue_cnt else f'Slot Kosong: {unused_slots} ch &bull; HDD OK')
+            + '</div>'
+            '</td>'
+            '</tr></table>'
+            # Best / Worst & Slot strip
+            '<div style="margin-top:8px;padding:8px 12px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;color:#334155;">'
+            f'{best_html} &nbsp;&nbsp;|&nbsp;&nbsp; {worst_html} &nbsp;&nbsp;|&nbsp;&nbsp; '
+            f'<span style="color:#0369a1;"><b>Sisa Slot Channel NVR:</b> {unused_slots} slot kosong</span>'
+            '</div>'
+            '</div>',
         ]
         if include_recap:
             blocks.append(
-                f'<div{img_wrap_attr} style="margin:0 0 12px 0;user-select:none;">'
-                f'<img{recap_cid_attr} src="{recap_src}" alt="Recap Persentase per minggu" style="max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:4px;display:block;" />'
-                f"</div>"
+                f'<div{img_wrap_attr} style="margin:18px 0 8px 0;padding-bottom:5px;border-bottom:2px solid #e2e8f0;">'
+                '<span style="font-size:12.5px;font-weight:800;color:#0f172a;letter-spacing:0.3px;">1. RECAP PERSENTASE PERFORMA CCTV MINGGUAN</span>'
+                f'<span style="font-size:11.5px;color:#64748b;margin-left:8px;">({html.escape(period_title)})</span>'
+                '</div>'
             )
             blocks.append(
-                f'<p{_df("perf")} style="margin:0 0 18px 0;color:#1f2937;">{html.escape(perf_conclusion)}</p>'
+                f'<div{img_wrap_attr} style="margin:0 0 12px 0;user-select:none;">'
+                f'<img{recap_cid_attr} src="{recap_src}" alt="Recap Persentase per minggu" style="max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:6px;display:block;" />'
+                f"</div>"
+            )
+            if wk_recorded_days == 0:
+                perf_border = "#64748b"
+                perf_bg = "#f8fafc"
+            elif low_count > 0:
+                perf_border = "#dc2626"
+                perf_bg = "#fef2f2"
+            else:
+                perf_border = "#059669"
+                perf_bg = "#ecfdf5"
+            blocks.append(
+                f'<div style="margin:0 0 18px 0;padding:11px 14px;background:{perf_bg};border-left:4px solid {perf_border};border-radius:6px;color:#1f2937;">'
+                f'<p{_df("perf")} style="margin:0;">{html.escape(perf_conclusion)}</p>'
+                '</div>'
             )
         if include_storage:
+            st_meta_time = f" • Dicek live: {html.escape(st_last_checked)}" if st_last_checked else ""
+            blocks.append(
+                f'<div{img_wrap_attr} style="margin:18px 0 8px 0;padding-bottom:5px;border-bottom:2px solid #e2e8f0;">'
+                '<span style="font-size:12.5px;font-weight:800;color:#0f172a;letter-spacing:0.3px;">2. PENGECEKAN PENYIMPANAN DEVICE STORAGE (HDD &amp; MASA RECORD)</span>'
+                f'<span style="font-size:11.5px;color:#64748b;margin-left:8px;">({st_total_tb} TB &bull; {st_total_hdd} HDD &bull; {st_checked_nvrs}/{st_total_nvrs} NVR{st_meta_time})</span>'
+                '</div>'
+            )
             blocks.append(
                 f'<div{img_wrap_attr} style="margin:0 0 12px 0;user-select:none;">'
-                f'<img{storage_cid_attr} src="{storage_src}" alt="Pengecekan Penyimpanan Device Storage" style="max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:4px;display:block;" />'
+                f'<img{storage_cid_attr} src="{storage_src}" alt="Pengecekan Penyimpanan Device Storage" style="max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:6px;display:block;" />'
                 f"</div>"
             )
             blocks.append(
-                '<p style="margin:0 0 8px 0;font-weight:600;color:#111827;">Kesimpulan Recap Penyimpanan Device (Report ada di lampiran) :</p>'
-                '<table cellpadding="3" cellspacing="0" border="0" style="font-size:13px;color:#1f2937;margin:0 0 16px 0;">'
-                f'<tr><td style="font-weight:700;padding-right:12px;vertical-align:top;">CLOUD</td><td style="padding-right:8px;vertical-align:top;">:</td><td{_df("cloud")}>{html.escape(cloud_note)}</td></tr>'
-                f'<tr><td style="font-weight:700;padding-right:12px;vertical-align:top;">DEVICE</td><td style="padding-right:8px;vertical-align:top;">:</td><td{_df("device")}>{html.escape(device_note)}</td></tr>'
+                '<div style="margin:0 0 16px 0;padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #0284c7;border-radius:6px;">'
+                '<p style="margin:0 0 8px 0;font-weight:700;color:#0f172a;">Kesimpulan Recap Penyimpanan Device (Report PNG terlampir) :</p>'
+                '<table cellpadding="4" cellspacing="0" border="0" style="font-size:13px;color:#1f2937;width:100%;">'
+                f'<tr><td width="110" style="font-weight:700;color:#0369a1;vertical-align:top;">CLOUD</td><td width="12" style="vertical-align:top;">:</td><td{_df("cloud")}>{html.escape(cloud_note)}</td></tr>'
+                f'<tr><td style="font-weight:700;color:#0369a1;vertical-align:top;">DEVICE</td><td style="vertical-align:top;">:</td><td{_df("device")}>{html.escape(device_note)}</td></tr>'
+                f'<tr><td style="font-weight:700;color:#0369a1;vertical-align:top;">RINGKASAN</td><td style="vertical-align:top;">:</td><td style="color:#475569;">Total kapasitas <b>{st_total_tb} TB</b> ({st_total_hdd} HDD fisik pada {st_checked_nvrs}/{st_total_nvrs} NVR) &bull; Rata-rata masa record aktual <b>{html.escape(st_avg_act_str)}</b> vs estimasi <b>{html.escape(st_avg_est_str)}</b>.</td></tr>'
                 "</table>"
+                '</div>'
             )
-        blocks.append(f'<p{_df("closing")} style="margin:0 0 16px 0;">{html.escape(closing)}</p>')
-        blocks.append(f'<p{_df("signature")} style="margin:0;color:#374151;font-size:12.5px;">{sig_html}</p>')
-        blocks.append("</body></html>")
+        if portal_url:
+            blocks.append(
+                f'<div{img_wrap_attr} style="margin:0 0 16px 0;padding:10px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;font-size:12.5px;color:#1e3a8a;">'
+                '<b>Portal Monitoring Live 24 Jam:</b> Pantau status kamera realtime, grafik tren mingguan, diagram pie interaktif, &amp; laporan defect harian melalui '
+                f'<a href="{html.escape(portal_url)}" target="_blank" style="color:#0284c7;font-weight:700;text-decoration:underline;">{html.escape(portal_url)}</a>'
+                '</div>'
+            )
+        blocks.append(f'<p{_df("closing")} style="margin:0 0 14px 0;color:#1f2937;">{html.escape(closing)}</p>')
+        blocks.append(
+            f'<div style="padding-top:12px;border-top:1px solid #e2e8f0;">'
+            f'<p{_df("signature")} style="margin:0;color:#374151;font-size:12.5px;line-height:1.5;">{sig_html}</p>'
+            '</div>'
+        )
+        blocks.append("</div></div></body></html>")
         return "\n".join(blocks)
 
     html_email = _build_html("cid:recap_mingguan_img", "cid:device_storage_img", editable_markers=False)
@@ -1113,18 +1392,37 @@ def build_weekly_email_package(
     )
 
     # Plain-text fallback
+    plain_cam_line = (
+        f"{total_nvrs_live} NVR ({online_nvrs_live} Online / {offline_nvrs_live} Offline) | {total_cams_period} Kamera ({online_cams_period} ON / {offline_cams_period} OFF = {period_uptime_pct}%)"
+        if online_cams_period is not None
+        else f"{total_nvrs_live} NVR ({online_nvrs_live} Online / {offline_nvrs_live} Offline) | {total_cams_period} Kamera terdaftar (menunggu data periode ini)"
+    )
+    plain_defect_line = (
+        f"{temuan_cnt} Temuan Baru | {pending_cnt} Pending (>1 hari) | {selesai_cnt} Selesai ({defect_period_label})"
+        if defect_has_data
+        else defect_period_label
+    )
     plain_lines = [
         greeting,
         "",
         intro_text,
         "",
+        f"=== RINGKASAN EKSEKUTIF ({period_title}) ===",
+        f"Aset & Kamera   : {plain_cam_line}",
+        f"Slot Channel    : {used_slots}/{total_slots} terpakai ({slot_util_pct}%, tersisa {unused_slots} slot kosong)",
+        f"Status Defect   : {plain_defect_line}",
+        f"Uptime Mingguan : {wk_overall_str} ({wk_meeting_cnt}/{total_nvrs_recap} NVR >= {wk_target}%, tercatat {wk_recorded_days}/7 hari)",
     ]
+    if wk_best and wk_worst and wk_recorded_days > 0:
+        plain_lines.append(
+            f"Cabang Terbaik  : {wk_best['name']} ({wk_best['average_pct']}%) | Terendah: {wk_worst['name']} ({wk_worst['average_pct']}%)"
+        )
+    plain_lines.append("")
     if include_recap:
-        ov_str = f"{weekly['overall_average_pct']:.1f}%" if weekly.get("overall_average_pct") is not None else "-"
         plain_lines.extend(
             [
-                f"=== RECAP PERSENTASE PER MINGGU ({period_title}) ===",
-                f"Rata-Rata All Branch: {ov_str}",
+                f"=== 1. RECAP PERSENTASE PER MINGGU ({period_title}) ===",
+                f"Rata-Rata All Branch: {wk_overall_str}",
                 perf_conclusion,
                 "",
             ]
@@ -1132,13 +1430,15 @@ def build_weekly_email_package(
     if include_storage:
         plain_lines.extend(
             [
-                "=== PENGECEKAN PENYIMPANAN DEVICE STORAGE ===",
-                f"Total Storage: {st_sum.get('total_storage_tb', 0)} TB ({st_sum.get('total_hdd_count', 0)} HDD) | Total CCTV: {st_sum.get('total_cctv', 0)}",
+                "=== 2. PENGECEKAN PENYIMPANAN DEVICE STORAGE ===",
+                f"Total Storage: {st_sum.get('total_storage_tb', 0)} TB ({st_sum.get('total_hdd_count', 0)} HDD) | Total CCTV: {st_sum.get('total_cctv', 0)} | Rata-rata Aktual: {st_sum.get('avg_actual_days')} hari vs Estimasi: {st_sum.get('avg_estimated_days')} hari",
                 f"CLOUD  : {cloud_note}",
                 f"DEVICE : {device_note}",
                 "",
             ]
         )
+    if portal_url:
+        plain_lines.extend([f"Portal Monitoring Live 24 Jam: {portal_url}", ""])
     plain_lines.extend([closing, "", signature])
     plain_text = "\n".join(plain_lines)
 

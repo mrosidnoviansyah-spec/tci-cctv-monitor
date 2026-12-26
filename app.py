@@ -1313,33 +1313,54 @@ def dispatch_api_request(
     if method == "POST" and path == "/api/hikconnect/auto-sync":
         settings = get_settings(db_path)
         accounts = settings.get("hikconnect_accounts", [])
-        default_acc = dict(accounts[0]) if accounts else {"id": "default", "label": "Akun Utama Hik-Connect TCI"}
+        req_acc_id = str(body.get("account_id") or "").strip()
+        target_acc = None
+        if req_acc_id:
+            target_acc = next((dict(a) for a in accounts if a.get("id") == req_acc_id), None)
+        if not target_acc:
+            default_cand = dict(accounts[0]) if accounts else {"id": "default", "label": "Akun Utama Hik-Connect TCI"}
+            if (body.get("username") or default_cand.get("username")):
+                target_acc = default_cand
+            else:
+                target_acc = next(
+                    (dict(a) for a in accounts if a.get("username") and a.get("password")),
+                    default_cand,
+                )
 
         if body.get("username"):
-            default_acc["username"] = str(body["username"]).strip()
+            target_acc["username"] = str(body["username"]).strip()
         if body.get("password") and body.get("password") != MASK:
-            default_acc["password"] = str(body["password"])
+            target_acc["password"] = str(body["password"])
 
-        if not default_acc.get("username") or not default_acc.get("password"):
+        if not target_acc.get("username") or not target_acc.get("password"):
             return 400, {
                 "ok": False,
                 "error": "Masukkan Username/Email/No.HP dan Password akun Hik-Connect terlebih dahulu.",
             }
 
-        other_accounts = [
-            a for a in accounts if a.get("id", "default") != default_acc.get("id", "default")
-        ]
-        update_settings({"hikconnect_accounts": [default_acc] + other_accounts}, db_path=db_path)
+        target_acc_id = target_acc.get("id", "default")
+        new_accounts = []
+        replaced = False
+        for a in accounts:
+            if a.get("id", "default") == target_acc_id:
+                new_accounts.append(target_acc)
+                replaced = True
+            else:
+                new_accounts.append(a)
+        if not replaced:
+            new_accounts.insert(0, target_acc)
+        update_settings({"hikconnect_accounts": new_accounts}, db_path=db_path)
 
         try:
             inv = hikconnect_pool.fetch_account_inventory_sync(
-                default_acc, force_relogin=bool(body.get("force_relogin", False))
+                target_acc, force_relogin=bool(body.get("force_relogin", False))
             )
             match_res = smart_auto_match_and_apply(
                 inv,
                 apply_to_db=True,
                 report_date=body.get("report_date") or None,
                 db_path=db_path,
+                account_id=target_acc_id,
             )
             report = build_daily_report(
                 report_date=body.get("report_date") or None, db_path=db_path
@@ -1942,9 +1963,10 @@ class TCICCTVRequestHandler(BaseHTTPRequestHandler):
                 payload = pkg["recap_png_bytes"] if is_recap else pkg["storage_png_bytes"]
                 fname = pkg["recap_filename"] if is_recap else pkg["storage_filename"]
                 ctype = pkg.get("recap_mime", "image/png") if is_recap else pkg.get("storage_mime", "image/png")
+                disp_type = "inline" if (qs.get("inline") or ["0"])[0] in ("1", "true", "yes") else "attachment"
                 self.send_response(200)
                 self.send_header("Content-Type", ctype)
-                self.send_header("Content-Disposition", f"attachment; filename=\"{fname}\"; filename*=UTF-8''{quote(fname)}")
+                self.send_header("Content-Disposition", f"{disp_type}; filename=\"{fname}\"; filename*=UTF-8''{quote(fname)}")
                 self.send_header("Content-Length", str(len(payload)))
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
@@ -1955,11 +1977,13 @@ class TCICCTVRequestHandler(BaseHTTPRequestHandler):
 
         if parsed.path.startswith("/api/email/attachments/download/"):
             att_id = parsed.path[len("/api/email/attachments/download/"):].strip("/")
+            qs = parse_qs(parsed.query)
+            disp_type = "inline" if (qs.get("inline") or ["0"])[0] in ("1", "true", "yes") else "attachment"
             try:
                 fname, ctype, payload = read_custom_email_attachment(att_id, db_path=self.db_path)
                 self.send_response(200)
                 self.send_header("Content-Type", ctype)
-                self.send_header("Content-Disposition", f"attachment; filename=\"{fname}\"; filename*=UTF-8''{quote(fname)}")
+                self.send_header("Content-Disposition", f"{disp_type}; filename=\"{fname}\"; filename*=UTF-8''{quote(fname)}")
                 self.send_header("Content-Length", str(len(payload)))
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()

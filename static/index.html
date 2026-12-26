@@ -843,6 +843,295 @@
       align-items: center;
       gap: 6px;
     }
+    .pie-mode-tabs {
+      display: inline-flex;
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .pie-mode-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pie-mode-btn:hover {
+      color: #f8fafc;
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .pie-mode-btn.active {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(6, 182, 212, 0.35);
+    }
+    .pie-layout {
+      display: grid;
+      grid-template-columns: minmax(220px, 270px) 1fr;
+      gap: 18px;
+      align-items: center;
+      padding-top: 6px;
+    }
+    @media (max-width: 680px) {
+      .pie-layout { grid-template-columns: 1fr; }
+    }
+    .pie-stage {
+      position: relative;
+      width: 100%;
+      max-width: 268px;
+      margin: 0 auto;
+    }
+    .pie-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    @keyframes pieSliceIn {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .pie-slice {
+      cursor: pointer;
+      transform-origin: 140px 140px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, filter 0.22s ease;
+      animation: pieSliceIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .pie-stage.has-active .pie-slice {
+      opacity: 0.36;
+    }
+    .pie-stage.has-active .pie-slice.is-active {
+      opacity: 1;
+      transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1.035);
+      filter: drop-shadow(0 0 10px var(--glow, rgba(56, 189, 248, 0.55)));
+    }
+    .pie-center-box {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 36px;
+    }
+    .pie-center-kicker {
+      font-size: 0.67rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 700;
+      max-width: 126px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pie-center-val {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.15;
+      margin-top: 2px;
+      transition: color 0.2s ease;
+    }
+    .pie-center-pct {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-top: 2px;
+    }
+    .pie-center-sub {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      margin-top: 2px;
+      max-width: 132px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pie-legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 292px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .pie-legend-list::-webkit-scrollbar { width: 5px; }
+    .pie-legend-list::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+    .pie-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-size: 0.78rem;
+    }
+    .pie-legend-item:hover,
+    .pie-legend-item.is-active {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: var(--item-col, #38bdf8);
+      transform: translateX(3px);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+    }
+    .pie-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .pie-legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--item-col, #38bdf8);
+    }
+    .pie-legend-name {
+      color: #e2e8f0;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pie-legend-meta {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pie-legend-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pie-legend-val {
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 0.77rem;
+    }
+    .pie-legend-pct {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      min-width: 44px;
+      text-align: center;
+    }
+    .pie-hint-bar {
+      margin-top: 10px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pie-donut-core {
+      fill: #0f172a;
+      stroke: rgba(148, 163, 184, 0.22);
+      stroke-width: 1.2;
+    }
+    body.theme-light .pie-donut-core {
+      fill: #ffffff;
+      stroke: rgba(15, 23, 42, 0.12);
+    }
+    body.theme-light .pie-mode-tabs {
+      background: #e5e7eb;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    body.theme-light .pie-mode-btn {
+      color: #475569;
+    }
+    body.theme-light .pie-mode-btn:hover {
+      color: #0f172a;
+      background: rgba(37, 99, 235, 0.08);
+    }
+    body.theme-light .pie-mode-btn.active {
+      color: #ffffff;
+    }
+    body.theme-light .pie-center-val {
+      color: #0f172a;
+    }
+    body.theme-light .pie-legend-item {
+      background: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.1);
+    }
+    body.theme-light .pie-legend-item:hover,
+    body.theme-light .pie-legend-item.is-active {
+      background: #ffffff;
+    }
+    body.theme-light .pie-legend-name,
+    body.theme-light .pie-legend-val {
+      color: #0f172a;
+    }
+    .monitor-pie-wrap {
+      margin-bottom: 16px;
+    }
+    .monitor-pie-wrap .weekly-charts-grid {
+      margin-top: 0;
+    }
+    .att-thumb {
+      width: 34px;
+      height: 26px;
+      border-radius: 5px;
+      object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: #ffffff;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .att-thumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+    .att-preview-stage {
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 360px;
+      max-height: 70vh;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+    }
+    .att-preview-stage img {
+      border-radius: 8px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      background: #ffffff;
+      transition: width 0.18s ease, max-width 0.18s ease;
+      display: block;
+    }
+    .att-preview-stage iframe {
+      width: 100%;
+      height: 66vh;
+      border: none;
+      border-radius: 8px;
+      background: #ffffff;
+    }
     .chart-tooltip {
       position: fixed;
       pointer-events: none;
@@ -992,6 +1281,40 @@
           </button>
         </div>
         <div id="quickSyncStatus" style="margin-top:10px; font-size:0.83rem; display:none;"></div>
+      </div>
+
+      <div class="monitor-pie-wrap" id="monitorPieSection">
+        <div class="weekly-charts-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <h3 class="card-title">🥧 Diagram Pie Status Kamera &amp; Defect</h3>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Visualisasi realtime kamera online, temuan baru, pending &amp; defect per cabang</div>
+              </div>
+              <div class="pie-mode-tabs" id="monStatusPieModes">
+                <button type="button" class="pie-mode-btn active" data-mode="status" onclick="setMonitorStatusPieMode('status')">📡 Status</button>
+                <button type="button" class="pie-mode-btn" data-mode="defects" onclick="setMonitorStatusPieMode('defects')">🚨 Defect</button>
+                <button type="button" class="pie-mode-btn" data-mode="nvr" onclick="setMonitorStatusPieMode('nvr')">🏢 NVR</button>
+              </div>
+            </div>
+            <div id="monStatusPieBox"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <h3 class="card-title">🗺️ Diagram Pie Distribusi Kamera &amp; Slot NVR</h3>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Proporsi jumlah kamera per wilayah/cabang serta utilisasi kapasitas slot NVR</div>
+              </div>
+              <div class="pie-mode-tabs" id="monDistPieModes">
+                <button type="button" class="pie-mode-btn active" data-mode="region" onclick="setMonitorDistPieMode('region')">📍 Wilayah</button>
+                <button type="button" class="pie-mode-btn" data-mode="branch" onclick="setMonitorDistPieMode('branch')">🏢 Cabang</button>
+                <button type="button" class="pie-mode-btn" data-mode="slots" onclick="setMonitorDistPieMode('slots')">🔌 Slot NVR</button>
+              </div>
+            </div>
+            <div id="monDistPieBox"></div>
+          </div>
+        </div>
       </div>
 
       <div class="main-split">
@@ -1162,6 +1485,36 @@
           <div class="chart-legend-row" id="wkTrendLegend"></div>
         </div>
       </div>
+
+      <div class="weekly-charts-grid" id="weeklyPieSection">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <h3 class="card-title">🥧 Diagram Pie Pencapaian Target Mingguan</h3>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Komposisi pencapaian target uptime ≥90% seluruh cabang &amp; rasio ON/OFF mingguan</div>
+            </div>
+            <div class="pie-mode-tabs" id="wkTargetPieModes">
+              <button type="button" class="pie-mode-btn active" data-mode="tier" onclick="setWeeklyTargetPieMode('tier')">🎯 Kategori Target</button>
+              <button type="button" class="pie-mode-btn" data-mode="uptime" onclick="setWeeklyTargetPieMode('uptime')">📊 Rasio ON/OFF</button>
+            </div>
+          </div>
+          <div id="wkTargetPieBox"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <h3 class="card-title">🚨 Diagram Pie Kontribusi Downtime Mingguan</h3>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Porsi gangguan (kamera OFF) per cabang &amp; sebaran kamera aktif per hari</div>
+            </div>
+            <div class="pie-mode-tabs" id="wkDownPieModes">
+              <button type="button" class="pie-mode-btn active" data-mode="downtime" onclick="setWeeklyDownPieMode('downtime')">📉 Kontribusi OFF</button>
+              <button type="button" class="pie-mode-btn" data-mode="daily" onclick="setWeeklyDownPieMode('daily')">📅 Per Hari</button>
+            </div>
+          </div>
+          <div id="wkDownPieBox"></div>
+        </div>
+      </div>
     </div>
 
     <!-- TAB 1C: DEVICE STORAGE ALL BRANCH -->
@@ -1266,6 +1619,37 @@
           </div>
         </div>
       </div>
+
+      <div class="weekly-charts-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <h3 class="card-title">🥧 Diagram Pie Proporsi NVR All Branch</h3>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Distribusi dinamis kapasitas storage, jumlah CCTV, dan slot HDD per cabang</div>
+            </div>
+            <div class="pie-mode-tabs" id="stDistPieModes">
+              <button type="button" class="pie-mode-btn active" data-mode="storage" onclick="setStorageDistPieMode('storage')">💾 Storage (TB)</button>
+              <button type="button" class="pie-mode-btn" data-mode="cctv" onclick="setStorageDistPieMode('cctv')">📷 CCTV</button>
+              <button type="button" class="pie-mode-btn" data-mode="hdd" onclick="setStorageDistPieMode('hdd')">💿 Slot HDD</button>
+            </div>
+          </div>
+          <div id="stDistPieBox"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <h3 class="card-title">🛡️ Diagram Pie Kesehatan Retensi &amp; Kamera</h3>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Komposisi status masa record HDD NVR &amp; rasio kamera online seluruh cabang</div>
+            </div>
+            <div class="pie-mode-tabs" id="stHealthPieModes">
+              <button type="button" class="pie-mode-btn active" data-mode="retention" onclick="setStorageHealthPieMode('retention')">⏱️ Status Retensi</button>
+              <button type="button" class="pie-mode-btn" data-mode="cameras" onclick="setStorageHealthPieMode('cameras')">📹 Kamera ON/OFF</button>
+            </div>
+          </div>
+          <div id="stHealthPieBox"></div>
+        </div>
+      </div>
     </div>
 
     <!-- TAB 1D: WEEKLY AUTOMATED EMAIL REPORT (EVERY WEDNESDAY) -->
@@ -1310,9 +1694,10 @@
             </div>
             <div class="field">
               <label>Periode Data Recap Mingguan</label>
-              <select id="emWeekMode" onchange="loadEmailPreview()">
+              <select id="emWeekMode" onchange="onEmailWeekModeChange()">
                 <option value="previous_week">Minggu Lalu Penuh (Senin – Minggu)</option>
                 <option value="current_week">Minggu Berjalan (Senin – Hari Ini)</option>
+                <option value="next_week">Minggu Selanjutnya (Senin – Minggu)</option>
               </select>
             </div>
           </div>
@@ -1455,7 +1840,7 @@
           <div class="card-header" style="margin-bottom:10px; flex-wrap:wrap; gap:8px;">
             <h3 class="card-title">👁️ Preview Otomatis Email &amp; Lampiran SS</h3>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <input type="date" id="emCustomWeekDate" onchange="loadEmailPreview()" style="width:auto; padding:4px 8px; font-size:0.78rem;" title="Opsional: pilih tanggal untuk preview minggu tertentu" />
+              <input type="date" id="emCustomWeekDate" onchange="loadEmailPreview(true)" style="width:auto; padding:4px 8px; font-size:0.78rem;" title="Opsional: pilih tanggal untuk preview minggu tertentu" />
               <button type="button" class="btn-outline btn-sm" onclick="clearEmailCustomDate()" title="Kembali ke mode periode otomatis">Reset</button>
               <button type="button" class="btn-primary btn-sm" onclick="loadEmailPreview()">🔄 Refresh Preview</button>
             </div>
@@ -1844,6 +2229,38 @@
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
         <button type="button" class="btn-outline" onclick="closeModal('emailAttachEditModal')">Batal</button>
         <button type="button" class="btn-primary" id="btnSaveEmAttEdit" onclick="submitEditEmailAttachment()">💾 Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW LAMPIRAN EMAIL (PNG / GAMBAR / PDF) -->
+  <div class="modal-backdrop" id="emailAttachPreviewModal" style="z-index:1280;" onclick="if(event.target===this) closeModal('emailAttachPreviewModal')">
+    <div class="modal" style="max-width:980px; width:95vw;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="min-width:0; flex:1;">
+          <h3 id="emAttPrevTitle" style="margin:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">👁️ Preview Lampiran File Email</h3>
+          <div id="emAttPrevMeta" style="font-size:0.77rem; color:var(--muted); margin-top:3px;">-</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-sm" id="emAttPrevBtnPrev" onclick="stepEmailAttachmentPreview(-1)" title="Lampiran sebelumnya (←)">◀</button>
+          <span id="emAttPrevCounter" style="font-size:0.76rem; color:var(--muted); min-width:38px; text-align:center;">1 / 2</span>
+          <button type="button" class="btn-outline btn-sm" id="emAttPrevBtnNext" onclick="stepEmailAttachmentPreview(1)" title="Lampiran berikutnya (→)">▶</button>
+          <span id="emAttZoomControls" style="display:inline-flex; align-items:center; gap:4px; margin-left:4px;">
+            <button type="button" class="btn-outline btn-sm" onclick="adjustEmailAttachZoom(-0.2)" title="Perkecil">➖</button>
+            <button type="button" class="btn-outline btn-sm" id="emAttZoomLabel" onclick="adjustEmailAttachZoom(0)" title="Reset Fit ke layar">Fit</button>
+            <button type="button" class="btn-outline btn-sm" onclick="adjustEmailAttachZoom(0.2)" title="Perbesar">➕</button>
+          </span>
+          <button type="button" class="btn-outline btn-sm" onclick="closeModal('emailAttachPreviewModal')" title="Tutup (Esc)">✕</button>
+        </div>
+      </div>
+      <div id="emAttPreviewStage" class="att-preview-stage"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <span style="font-size:0.75rem; color:var(--muted);">💡 Gunakan tombol ◀ / ▶ untuk berpindah antar file lampiran, atau ➕ / ➖ untuk zoom.</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-sm" id="emAttPrevOpenTabBtn" onclick="openCurrentEmailAttachNewTab()">↗️ Buka di Tab Baru</button>
+          <button type="button" class="btn-primary btn-sm" id="emAttPrevDownloadBtn" onclick="downloadCurrentEmailAttach()">📥 Download File</button>
+          <button type="button" class="btn-outline btn-sm" onclick="closeModal('emailAttachPreviewModal')">Tutup</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2599,6 +3016,7 @@
       const unmappedCount = data.branches.filter(b => b.check_mode === 'hikconnect' && !b.device_serial).length;
       document.getElementById('quickOnboardBanner').style.display = unmappedCount > 0 ? 'block' : 'none';
       renderBranchCards(data.branches, data.report.report_date);
+      renderMonitorPieCharts(data);
       renderBranchTable(data.branches);
       populateDiscoverAccountDropdown();
       renderHikAccountsSettingsList(data.hikconnect_accounts || []);
@@ -4248,8 +4666,14 @@
       deleteBranchById(br.id, br.short_name, br.total_cameras || 0);
     }
 
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'flex';
+    }
+
     function closeModal(id) {
-      document.getElementById(id).style.display = 'none';
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
     }
 
     // 1-Click Auto-Sync & Smart Auto-Match from 1 Hik-Connect Account
@@ -5118,6 +5542,7 @@
       renderWeeklyTable(data);
       renderWeeklyBarChart();
       renderWeeklyTrendChart();
+      renderWeeklyPieCharts(data);
     }
 
     function renderWeeklyTable(data) {
@@ -5652,12 +6077,32 @@
       }
     }
 
-    async function runStorageCheck(onlyBranchId = null) {
+    function _escSvg(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function runStorageCheck(onlyBranchId = null, triggerBtn = null) {
       const btn = document.getElementById('btnCheckStorageAll');
-      btn.disabled = true;
-      btn.textContent = onlyBranchId
-        ? '⏳ Membaca HDD & Masa Record NVR...'
-        : '⏳ Membaca HDD & Aktual Masa Record 14 NVR (~15 dtk)...';
+      const totalNvrs = (storageState && storageState.summary && storageState.summary.total_nvrs) || 16;
+      const targetRow = onlyBranchId && storageState && storageState.rows
+        ? storageState.rows.find(x => x.branch_id === onlyBranchId)
+        : null;
+      const origRowHtml = triggerBtn ? triggerBtn.innerHTML : null;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = onlyBranchId
+          ? `⏳ Membaca HDD & Masa Record ${targetRow ? targetRow.short_name : 'NVR'}...`
+          : `⏳ Membaca HDD & Aktual Masa Record ${totalNvrs} NVR (~15 dtk)...`;
+      }
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.innerHTML = '⏳';
+      }
       try {
         const res = await fetch('/api/storage/check', {
           method: 'POST',
@@ -5672,12 +6117,43 @@
         storageState = data.storage;
         renderStorageSection(data.storage);
         const sc = data.scan || {};
-        showToast(`💾 Cek Storage selesai! Berhasil membaca ${sc.checked_ok || 0} NVR (Error: ${sc.errors || 0}).`);
+        const details = sc.details || [];
+        if ((sc.checked_ok || 0) === 0) {
+          const firstIssue = details.find(d => d.status !== 'ok');
+          const reason = firstIssue && firstIssue.message
+            ? `${firstIssue.short_name}: ${firstIssue.message}`
+            : 'Tidak ada NVR Hik-Connect yang terhubung/terpetakan.';
+          showToast(`⚠️ Gagal membaca storage NVR — ${reason}`, true);
+        } else if (onlyBranchId) {
+          const okItem = details.find(d => d.branch_id === onlyBranchId && d.status === 'ok') || details.find(d => d.status === 'ok');
+          if (okItem) {
+            const actStr = okItem.actual_days !== null && okItem.actual_days !== undefined ? `${okItem.actual_days} hari` : '-';
+            showToast(`💾 ${okItem.short_name}: ${okItem.storage_text} • Est ${okItem.estimated_days}h • Aktual ${actStr} (${okItem.camera_count || '-'} CCTV)`);
+          } else {
+            showToast(`💾 Cek Storage selesai (${sc.checked_ok} NVR).`);
+          }
+        } else {
+          const extra = [];
+          if (sc.auto_matched) extra.push(`Auto-Sync ${sc.auto_matched} NVR`);
+          if (sc.errors) extra.push(`Error: ${sc.errors}`);
+          if (sc.skipped) extra.push(`Skip: ${sc.skipped}`);
+          const suffix = extra.length ? ` (${extra.join(', ')})` : '';
+          showToast(`💾 Cek Storage selesai! Berhasil membaca ${sc.checked_ok} NVR${suffix}.`, (sc.errors || 0) > 0);
+        }
+        if ((sc.auto_matched || 0) > 0 && typeof loadDashboard === 'function') {
+          loadDashboard();
+        }
       } catch (e) {
         showToast('Gagal cek storage NVR: ' + e.message, true);
       } finally {
-        btn.disabled = false;
-        btn.textContent = '🔄 Cek Storage & Masa Record Semua NVR (Live)';
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔄 Cek Storage & Masa Record Semua NVR (Live)';
+        }
+        if (triggerBtn && document.body.contains(triggerBtn)) {
+          triggerBtn.disabled = false;
+          triggerBtn.innerHTML = origRowHtml || '🔄';
+        }
       }
     }
 
@@ -5730,7 +6206,7 @@
             <td class="st-num-cell" title="ON: ${r.online_cameras} / OFF: ${r.offline_cameras}">${r.camera_count}</td>
             <td class="st-num-cell">
               <div style="display:flex; justify-content:center; gap:5px;">
-                <button class="btn-sm btn-outline" onclick="runStorageCheck('${r.branch_id}')" title="Cek live HDD & masa record NVR ini">🔄</button>
+                <button class="btn-sm btn-outline" onclick="runStorageCheck('${r.branch_id}', this)" title="Cek live HDD & masa record NVR ini">🔄</button>
                 <button class="btn-sm btn-outline" onclick="openStorageEditModal('${r.branch_id}')" title="Edit manual data storage">✏️</button>
               </div>
             </td>
@@ -5752,6 +6228,8 @@
 
       renderStorageRetentionChart(data);
       renderStorageCapacityChart(data);
+      renderStorageDistributionPie(data);
+      renderStorageHealthPie(data);
     }
 
     function renderStorageRetentionChart(data) {
@@ -5782,14 +6260,14 @@
 
       rows.forEach((r, idx) => {
         const y = padT + idx * (rowH + gap);
-        const lbl = r.short_name.length > 22 ? r.short_name.slice(0, 21) + '…' : r.short_name;
+        const lbl = _escSvg(r.short_name.length > 22 ? r.short_name.slice(0, 21) + '…' : r.short_name);
         svg += `<text x="${padL - 8}" y="${y + 18}" text-anchor="end" fill="#e2e8f0" font-size="11" font-weight="600">${lbl}</text>`;
         svg += `<rect x="${padL}" y="${y + 2}" width="${plotW}" height="${rowH - 4}" rx="4" fill="#0b1120" />`;
 
         const estW = r.estimated_days > 0 ? Math.max(2, xPos(r.estimated_days) - padL) : 0;
-        const actW = r.actual_days ? Math.max(2, xPos(r.actual_days) - padL) : 0;
+        const actW = r.actual_days > 0 ? Math.max(2, xPos(r.actual_days) - padL) : 0;
         const actCol = r.is_short_retention ? '#e11d48' : (r.is_below_est ? '#f59e0b' : '#10b981');
-        const tip = `<b>${r.device_label}</b><br/>Estimasi: <b>${r.estimated_days} hari</b><br/>Aktual: <b>${r.actual_days !== null ? r.actual_days + ' hari' : '-'}</b>${r.oldest_record_date ? ' (sejak ' + r.oldest_record_date + ')' : ''}<br/>Storage: ${r.storage_text} (${r.camera_count} CCTV)`.replace(/'/g, '&#39;');
+        const tip = `<b>${_escSvg(r.device_label)}</b><br/>Estimasi: <b>${r.estimated_days} hari</b><br/>Aktual: <b>${r.actual_days !== null ? r.actual_days + ' hari' : '-'}</b>${r.oldest_record_date ? ' (sejak ' + _escSvg(r.oldest_record_date) + ')' : ''}<br/>Storage: ${_escSvg(r.storage_text)} (${r.camera_count} CCTV)`.replace(/'/g, '&#39;');
 
         if (estW > 0) {
           svg += `<rect x="${padL}" y="${y + 4}" width="${estW}" height="9" rx="2" fill="#3b82f6" style="cursor:pointer;" onmousemove="showChartTooltip(event, '${tip}')" onmouseleave="hideChartTooltip()" />`;
@@ -5813,7 +6291,7 @@
       rows.forEach(r => { if (r.total_tb > maxTB) maxTB = r.total_tb; });
       maxTB = Math.ceil(maxTB / 10) * 10;
 
-      const W = 600, padL = 185, padR = 88, padT = 20, padB = 30;
+      const W = 640, padL = 185, padR = 148, padT = 20, padB = 30;
       const rowH = 30, gap = 6;
       const plotW = W - padL - padR;
       const plotH = rows.length * (rowH + gap);
@@ -5830,21 +6308,1029 @@
 
       rows.forEach((r, idx) => {
         const y = padT + idx * (rowH + gap);
-        const lbl = r.short_name.length > 21 ? r.short_name.slice(0, 20) + '…' : r.short_name;
+        const lbl = _escSvg(r.short_name.length > 21 ? r.short_name.slice(0, 20) + '…' : r.short_name);
         svg += `<text x="${padL - 8}" y="${y + 18}" text-anchor="end" fill="#e2e8f0" font-size="11" font-weight="600">${lbl}</text>`;
         svg += `<rect x="${padL}" y="${y + 4}" width="${plotW}" height="${rowH - 8}" rx="4" fill="#0b1120" />`;
 
         const bw = r.total_tb > 0 ? Math.max(3, xPos(r.total_tb) - padL) : 0;
-        const tip = `<b>${r.device_label}</b><br/>Storage: <b>${r.storage_text}</b> (Total ${r.total_tb} TB)<br/>HDD: ${r.hdd_count} slot • CCTV: ${r.camera_count} kamera`.replace(/'/g, '&#39;');
+        const tip = `<b>${_escSvg(r.device_label)}</b><br/>Storage: <b>${_escSvg(r.storage_text)}</b> (Total ${r.total_tb} TB)<br/>HDD: ${r.hdd_count} slot • CCTV: ${r.camera_count} kamera`.replace(/'/g, '&#39;');
         if (bw > 0) {
           svg += `<rect x="${padL}" y="${y + 4}" width="${bw}" height="${rowH - 8}" rx="4" fill="#06b6d4" style="cursor:pointer;" onmousemove="showChartTooltip(event, '${tip}')" onmouseleave="hideChartTooltip()" />`;
         }
-        const txt = r.total_tb > 0 ? `${r.total_tb}TB (${r.hdd_count} HDD)` : '-';
-        svg += `<text x="${padL + bw + 6}" y="${y + 19}" fill="#e2e8f0" font-size="10.5" font-weight="700">${txt}</text>`;
+        if (r.total_tb > 0) {
+          svg += `<text x="${padL + bw + 6}" y="${y + 19}" fill="#e2e8f0" font-size="10.2" font-weight="700">${r.total_tb}TB <tspan fill="#c084fc" font-weight="600">(${r.hdd_count} HDD • ${r.camera_count} cam)</tspan></text>`;
+        } else {
+          svg += `<text x="${padL + 6}" y="${y + 19}" fill="#94a3b8" font-size="10.2" font-weight="600">-</text>`;
+        }
       });
 
       svg += `</svg>`;
       box.innerHTML = svg;
+    }
+
+    let stDistPieMode = 'storage';
+    let stHealthPieMode = 'retention';
+    let monStatusPieMode = 'status';
+    let monDistPieMode = 'region';
+    let wkTargetPieMode = 'tier';
+    let wkDownPieMode = 'downtime';
+
+    function setWeeklyTargetPieMode(mode) {
+      wkTargetPieMode = mode;
+      document.querySelectorAll('#wkTargetPieModes .pie-mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      if (weeklyState) renderWeeklyTargetPie(weeklyState);
+    }
+
+    function setWeeklyDownPieMode(mode) {
+      wkDownPieMode = mode;
+      document.querySelectorAll('#wkDownPieModes .pie-mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      if (weeklyState) renderWeeklyDowntimePie(weeklyState);
+    }
+
+    function renderWeeklyPieCharts(data) {
+      renderWeeklyTargetPie(data);
+      renderWeeklyDowntimePie(data);
+    }
+
+    function renderWeeklyTargetPie(data) {
+      const rows = (data && data.rows) || [];
+      const target = (data && data.target_pct) || 90;
+      const days = (data && data.daily_overall) || [];
+      const mode = wkTargetPieMode || 'tier';
+
+      if (mode === 'uptime') {
+        const sumOn = days.reduce((a, d) => a + Number(d.online || 0), 0);
+        const sumTot = days.reduce((a, d) => a + Number(d.total || 0), 0);
+        const sumOff = Math.max(0, sumTot - sumOn);
+        const recDays = days.filter(d => d.percentage !== null).length;
+        const avgPct = sumTot > 0 ? ((sumOn / sumTot) * 100).toFixed(1) : '0.0';
+        const downPct = sumTot > 0 ? ((sumOff / sumTot) * 100).toFixed(1) : '0.0';
+
+        const items = [
+          {
+            label: 'Total Kamera-Hari ONLINE',
+            value: sumOn,
+            valText: `${sumOn} ON`,
+            meta: `Akumulasi ${recDays} hari tercatat (${avgPct}%)`,
+            centerSub: `${sumOn} dari ${sumTot} cam-hari`,
+            color: '#10b981',
+            tooltipHtml: `<b>🟢 Akumulasi Mingguan ONLINE</b><br/>Total: <b>${sumOn} kamera-hari (${avgPct}%)</b><br/>Periode: ${_escSvg(data.week_label || '-')}`
+          },
+          {
+            label: 'Total Kamera-Hari OFFLINE',
+            value: sumOff,
+            valText: `${sumOff} OFF`,
+            meta: `Akumulasi gangguan ${recDays} hari (${downPct}%)`,
+            centerSub: `Target gangguan ≤ ${100 - target}%`,
+            color: '#f43f5e',
+            tooltipHtml: `<b>🔴 Akumulasi Mingguan OFFLINE</b><br/>Total: <b>${sumOff} kamera-hari (${downPct}%)</b><br/>Periode: ${_escSvg(data.week_label || '-')}`
+          }
+        ];
+
+        renderModernPieChart(
+          'wkTargetPieBox',
+          'wkTargetPie',
+          items,
+          {
+            kicker: 'Rata² Mingguan',
+            val: data.overall_average_pct !== null ? `${data.overall_average_pct}%` : '-',
+            pct: `${recDays}/7 Hari`,
+            sub: `${sumOn} ON • ${sumOff} OFF`
+          },
+          `Periode: ${data.week_label || '-'}`
+        );
+        return;
+      }
+
+      const grp100 = [];
+      const grpPass = [];
+      const grpWarn = [];
+      const grpCrit = [];
+      const grpNone = [];
+
+      rows.forEach(r => {
+        const avg = r.average_pct;
+        if (avg === null || avg === undefined) {
+          grpNone.push(r);
+        } else if (avg >= 100) {
+          grp100.push(r);
+        } else if (avg >= target) {
+          grpPass.push(r);
+        } else if (avg >= 75) {
+          grpWarn.push(r);
+        } else {
+          grpCrit.push(r);
+        }
+      });
+
+      const fmtList = arr => arr.map(x => `${x.short_name} (${x.average_int}%)`).join(', ');
+      const items = [
+        {
+          label: '100% Optimal',
+          value: grp100.length,
+          valText: `${grp100.length} Cabang`,
+          meta: grp100.length ? fmtList(grp100) : '-',
+          centerSub: 'Zero defect sepanjang minggu',
+          color: '#10b981',
+          tooltipHtml: `<b>🟢 100% Optimal (${grp100.length} Cabang)</b><br/>${_escSvg(grp100.map(x => `${x.short_name}: ${x.average_pct}%`).join('<br/>'))}`
+        },
+        {
+          label: `Memenuhi Target (${target}%–99%)`,
+          value: grpPass.length,
+          valText: `${grpPass.length} Cabang`,
+          meta: grpPass.length ? fmtList(grpPass) : '-',
+          centerSub: `Stabil di atas target ${target}%`,
+          color: '#3b82f6',
+          tooltipHtml: `<b>🔵 Memenuhi Target (${grpPass.length} Cabang)</b><br/>${_escSvg(grpPass.map(x => `${x.short_name}: ${x.average_pct}%`).join('<br/>'))}`
+        },
+        {
+          label: `Di Bawah Target (75%–${target - 1}%)`,
+          value: grpWarn.length,
+          valText: `${grpWarn.length} Cabang`,
+          meta: grpWarn.length ? fmtList(grpWarn) : '-',
+          centerSub: 'Perlu tindak lanjut perbaikan',
+          color: '#f59e0b',
+          tooltipHtml: `<b>🟡 Perlu Perhatian (${grpWarn.length} Cabang)</b><br/>${_escSvg(grpWarn.map(x => `${x.short_name}: ${x.average_pct}%`).join('<br/>'))}`
+        },
+        {
+          label: 'Kritis (< 75%)',
+          value: grpCrit.length,
+          valText: `${grpCrit.length} Cabang`,
+          meta: grpCrit.length ? fmtList(grpCrit) : '-',
+          centerSub: 'Prioritas tinggi teknisi',
+          color: '#f43f5e',
+          tooltipHtml: `<b>🔴 Kritis &lt;75% (${grpCrit.length} Cabang)</b><br/>${_escSvg(grpCrit.map(x => `${x.short_name}: ${x.average_pct}%`).join('<br/>'))}`
+        },
+        {
+          label: 'Belum Ada Data',
+          value: grpNone.length,
+          valText: `${grpNone.length} Cabang`,
+          meta: grpNone.length ? grpNone.map(x => x.short_name).join(', ') : '-',
+          centerSub: 'Belum tercatat minggu ini',
+          color: '#64748b',
+          tooltipHtml: `<b>⚫ Belum Ada Data (${grpNone.length} Cabang)</b><br/>${_escSvg(grpNone.map(x => x.short_name).join(', '))}`
+        }
+      ];
+
+      const passTotal = grp100.length + grpPass.length;
+      const passPct = rows.length > 0 ? Math.round((passTotal / rows.length) * 100) : 0;
+      renderModernPieChart(
+        'wkTargetPieBox',
+        'wkTargetPie',
+        items,
+        {
+          kicker: `Target ≥${target}%`,
+          val: `${passPct}%`,
+          pct: `${passTotal}/${rows.length} Cabang`,
+          sub: `Rata² ${data.overall_average_pct !== null ? data.overall_average_pct + '%' : '-'}`
+        },
+        'Mode: Klasifikasi Uptime Cabang'
+      );
+    }
+
+    function renderWeeklyDowntimePie(data) {
+      const rows = (data && data.rows) || [];
+      const days = (data && data.days) || [];
+      const dailyOverall = (data && data.daily_overall) || [];
+      const mode = wkDownPieMode || 'downtime';
+
+      if (mode === 'daily') {
+        const recDays = dailyOverall.filter(d => d.percentage !== null);
+        const dayPalette = ['#06b6d4', '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#14b8a6'];
+        const items = recDays.map((d, i) => {
+          const dayMeta = days.find(x => x.date === d.date);
+          const lbl = dayMeta ? `${dayMeta.day_name} (${d.short_label})` : d.short_label;
+          const off = Math.max(0, Number(d.total || 0) - Number(d.online || 0));
+          return {
+            label: lbl,
+            value: Number(d.online || 0),
+            valText: `${d.percentage_int}%`,
+            meta: `ON ${d.online}/${d.total} • OFF ${off}`,
+            centerSub: `${d.online} ON / ${off} OFF`,
+            color: dayPalette[i % dayPalette.length],
+            tooltipHtml: `<b>📅 ${_escSvg(lbl)}</b><br/>Uptime All Branch: <b>${d.percentage}%</b><br/>Kamera ON: <b>${d.online}</b> / ${d.total}<br/>Kamera OFF: <b>${off}</b>`
+          };
+        });
+
+        renderModernPieChart(
+          'wkDownPieBox',
+          'wkDownPie',
+          items,
+          {
+            kicker: 'Hari Tercatat',
+            val: `${recDays.length} / 7`,
+            pct: data.overall_average_pct !== null ? `${data.overall_average_pct}%` : '-',
+            sub: data.week_label || 'Senin – Minggu'
+          },
+          'Mode: Perbandingan Harian'
+        );
+        return;
+      }
+
+      const offContribs = rows.map(r => {
+        let sumOff = 0;
+        let sumOn = 0;
+        let recDays = 0;
+        days.forEach(d => {
+          const cell = r.daily && r.daily[d.date];
+          if (cell) {
+            sumOff += Number(cell.offline || 0);
+            sumOn += Number(cell.online || 0);
+            recDays += 1;
+          }
+        });
+        return {
+          short_name: r.short_name,
+          display_name: r.display_name,
+          avg: r.average_pct,
+          avg_int: r.average_int,
+          sumOff,
+          sumOn,
+          recDays,
+          avgOffPerDay: recDays > 0 ? (sumOff / recDays).toFixed(1) : '0.0'
+        };
+      }).filter(x => x.sumOff > 0).sort((a, b) => b.sumOff - a.sumOff);
+
+      const totalOffCamDays = offContribs.reduce((a, x) => a + x.sumOff, 0);
+
+      if (!offContribs.length) {
+        renderModernPieChart(
+          'wkDownPieBox',
+          'wkDownPie',
+          [{
+            label: 'Zero Downtime Minggu Ini',
+            value: 1,
+            valText: '0 OFF',
+            meta: 'Semua cabang 100% online sepanjang minggu 🎉',
+            centerSub: 'Performa sempurna',
+            color: '#10b981',
+            tooltipHtml: `<b>🟢 Zero Downtime</b><br/>Tidak ada kamera offline tercatat pada periode ${_escSvg(data.week_label || '-')}.`
+          }],
+          {
+            kicker: 'Total Gangguan',
+            val: '0 OFF',
+            pct: '100% ON',
+            sub: 'Semua Cabang Optimal'
+          },
+          'Mode: Kontribusi Downtime'
+        );
+        return;
+      }
+
+      const downPalette = ['#f43f5e', '#fb923c', '#f59e0b', '#ec4899', '#a855f7', '#ef4444', '#eab308', '#e11d48', '#f97316', '#c026d3', '#6366f1', '#14b8a6'];
+      const items = offContribs.map((x, i) => ({
+        label: x.short_name,
+        value: x.sumOff,
+        valText: `${x.sumOff} OFF`,
+        meta: `Rata² ${x.avgOffPerDay} OFF/hr • Uptime ${x.avg_int !== null ? x.avg_int + '%' : '-'}`,
+        centerSub: `Avg ${x.avgOffPerDay} OFF/hr • ${x.avg !== null ? x.avg + '%' : '-'}`,
+        color: downPalette[i % downPalette.length],
+        tooltipHtml: `<b>${_escSvg(x.display_name)}</b><br/>Total Gangguan Minggu Ini: <b>${x.sumOff} kamera-hari OFF</b><br/>Rata-rata: <b>${x.avgOffPerDay} kamera OFF/hari</b> (${x.recDays} hari)<br/>Rata-rata Uptime: <b>${x.avg !== null ? x.avg + '%' : '-'}</b>`
+      }));
+
+      renderModernPieChart(
+        'wkDownPieBox',
+        'wkDownPie',
+        items,
+        {
+          kicker: 'Total OFF (Mgg)',
+          val: `${totalOffCamDays}`,
+          pct: `${offContribs.length} Cabang`,
+          sub: `Kamera-hari offline`
+        },
+        'Mode: Kontribusi Downtime per Cabang'
+      );
+    }
+
+    function setMonitorStatusPieMode(mode) {
+      monStatusPieMode = mode;
+      document.querySelectorAll('#monStatusPieModes .pie-mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      if (dashboardState) renderMonitorStatusPie(dashboardState);
+    }
+
+    function setMonitorDistPieMode(mode) {
+      monDistPieMode = mode;
+      document.querySelectorAll('#monDistPieModes .pie-mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      if (dashboardState) renderMonitorDistPie(dashboardState);
+    }
+
+    function renderMonitorPieCharts(data) {
+      renderMonitorStatusPie(data);
+      renderMonitorDistPie(data);
+    }
+
+    function renderMonitorStatusPie(data) {
+      const branches = (data && data.branches) || [];
+      const s = (data && data.report && data.report.summary) || {};
+      const mode = monStatusPieMode || 'status';
+
+      if (!data || !data.has_archive) {
+        const box = document.getElementById('monStatusPieBox');
+        if (box) {
+          box.innerHTML = `<div style="padding:32px 16px; text-align:center; color:var(--muted); font-size:0.84rem;">Belum ada arsip data untuk tanggal ini. Klik <b>Cek Semua Cabang</b> atau <b>Impor WA</b>.</div>`;
+        }
+        return;
+      }
+
+      if (mode === 'defects') {
+        const offList = branches
+          .filter(b => Number(b.offline_count || 0) > 0)
+          .sort((a, b) => Number(b.offline_count || 0) - Number(a.offline_count || 0));
+
+        if (!offList.length) {
+          renderModernPieChart(
+            'monStatusPieBox',
+            'monStatusPie',
+            [{
+              label: 'Semua Cabang 100% Online',
+              value: Number(s.total_cameras || 1),
+              valText: `${s.total_cameras || 0} ON`,
+              meta: `0 kamera offline di ${branches.length} cabang 🟢`,
+              centerSub: 'Tidak ada defect aktif',
+              color: '#10b981',
+              tooltipHtml: `<b>🟢 Semua Cabang Normal</b><br/>Seluruh ${s.total_cameras || 0} kamera berstatus ONLINE.`
+            }],
+            {
+              kicker: 'Total Defect',
+              val: '0 OFF',
+              pct: '100% ON',
+              sub: `${branches.length} Cabang Normal`
+            },
+            'Mode: Defect per Cabang'
+          );
+          return;
+        }
+
+        const defectPalette = ['#f43f5e', '#fb923c', '#f59e0b', '#ec4899', '#ef4444', '#a855f7', '#eab308', '#e11d48', '#f97316', '#c026d3'];
+        const items = offList.map((b, i) => {
+          const tot = Number(b.total_cameras || 0);
+          const on = Number(b.online_count || 0);
+          const off = Number(b.offline_count || 0);
+          const up = tot > 0 ? ((on / tot) * 100).toFixed(1) : '0.0';
+          return {
+            label: b.short_name,
+            value: off,
+            valText: `${off} OFF`,
+            meta: `ON ${on}/${tot} (${up}%) • ${b.region_group || 'TCI'}`,
+            centerSub: `Uptime ${up}% (${on}/${tot} ON)`,
+            color: defectPalette[i % defectPalette.length],
+            tooltipHtml: `<b>${_escSvg(b.short_name)}</b><br/>Kamera OFF: <b>${off} kamera</b><br/>Kamera ON: ${on} / ${tot} (${up}%)<br/>Wilayah: ${_escSvg(b.region_group || '-')}`
+          };
+        });
+
+        renderModernPieChart(
+          'monStatusPieBox',
+          'monStatusPie',
+          items,
+          {
+            kicker: 'Total Offline',
+            val: `${s.total_offline || 0} OFF`,
+            pct: `${offList.length} Cabang`,
+            sub: `${s.temuan_count || 0} Temuan • ${s.pending_count || 0} Pending`
+          },
+          'Mode: Sebaran Defect per Cabang'
+        );
+        return;
+      }
+
+      if (mode === 'nvr') {
+        const grpPerfect = [];
+        const grpMinor = [];
+        const grpWarn = [];
+        const grpDown = [];
+
+        branches.forEach(b => {
+          const tot = Number(b.total_cameras || 0);
+          const on = Number(b.online_count || 0);
+          const off = Number(b.offline_count || 0);
+          const pct = tot > 0 ? (on / tot) * 100 : 100;
+          if (!b.nvr_online) {
+            grpDown.push(b);
+          } else if (off === 0) {
+            grpPerfect.push(b);
+          } else if (pct >= 90) {
+            grpMinor.push(b);
+          } else {
+            grpWarn.push(b);
+          }
+        });
+
+        const fmtN = arr => arr.map(x => x.short_name).join(', ');
+        const items = [
+          {
+            label: '100% Online (Normal)',
+            value: grpPerfect.length,
+            valText: `${grpPerfect.length} NVR`,
+            meta: grpPerfect.length ? fmtN(grpPerfect) : '-',
+            centerSub: '0 kamera offline',
+            color: '#10b981',
+            tooltipHtml: `<b>🟢 100% Online (${grpPerfect.length} NVR)</b><br/>${_escSvg(grpPerfect.map(x => `${x.short_name} (${x.online_count}/${x.total_cameras})`).join('<br/>'))}`
+          },
+          {
+            label: 'Uptime ≥ 90% (Defect Ringan)',
+            value: grpMinor.length,
+            valText: `${grpMinor.length} NVR`,
+            meta: grpMinor.length ? fmtN(grpMinor) : '-',
+            centerSub: 'Masih di atas target 90%',
+            color: '#f59e0b',
+            tooltipHtml: `<b>🟡 Uptime ≥ 90% (${grpMinor.length} NVR)</b><br/>${_escSvg(grpMinor.map(x => `${x.short_name}: ${x.offline_count} OFF (${x.online_count}/${x.total_cameras})`).join('<br/>'))}`
+          },
+          {
+            label: 'Di Bawah Target (< 90%)',
+            value: grpWarn.length,
+            valText: `${grpWarn.length} NVR`,
+            meta: grpWarn.length ? fmtN(grpWarn) : '-',
+            centerSub: 'Prioritas perbaikan teknisi',
+            color: '#f43f5e',
+            tooltipHtml: `<b>🔴 Uptime &lt; 90% (${grpWarn.length} NVR)</b><br/>${_escSvg(grpWarn.map(x => `${x.short_name}: ${x.offline_count} OFF (${x.online_count}/${x.total_cameras})`).join('<br/>'))}`
+          },
+          {
+            label: 'NVR Offline / Terputus',
+            value: grpDown.length,
+            valText: `${grpDown.length} NVR`,
+            meta: grpDown.length ? fmtN(grpDown) : '-',
+            centerSub: 'Periksa jaringan / daya NVR',
+            color: '#64748b',
+            tooltipHtml: `<b>⚫ NVR Offline (${grpDown.length} NVR)</b><br/>${_escSvg(fmtN(grpDown))}`
+          }
+        ];
+
+        const okNvrs = grpPerfect.length + grpMinor.length;
+        const nvrPct = branches.length > 0 ? Math.round((okNvrs / branches.length) * 100) : 0;
+        renderModernPieChart(
+          'monStatusPieBox',
+          'monStatusPie',
+          items,
+          {
+            kicker: 'NVR Target ≥90%',
+            val: `${nvrPct}%`,
+            pct: `${okNvrs}/${branches.length} NVR`,
+            sub: `${grpPerfect.length} NVR 100% Online`
+          },
+          'Mode: Kesehatan NVR Cabang'
+        );
+        return;
+      }
+
+      // Default mode: 'status' (Online Stabil, Selesai Hari Ini, Temuan Baru, Pending)
+      const totalCam = Number(s.total_cameras || 0);
+      const totalOn = Number(s.total_online || 0);
+      const totalOff = Number(s.total_offline || 0);
+      const temuan = Number(s.temuan_count || 0);
+      const pending = Number(s.pending_count || 0);
+      const selesai = Number(s.selesai_count || 0);
+      const onlineStable = Math.max(0, totalOn - selesai);
+      const otherOff = Math.max(0, totalOff - temuan - pending);
+      const uptimePct = totalCam > 0 ? ((totalOn / totalCam) * 100).toFixed(1) : '0.0';
+
+      const items = [
+        {
+          label: 'Kamera Online (Stabil)',
+          value: onlineStable,
+          valText: `${onlineStable} cam`,
+          meta: `Aktif normal dari total ${totalCam} kamera`,
+          centerSub: `Total Online: ${totalOn} cam`,
+          color: '#10b981',
+          tooltipHtml: `<b>🟢 Kamera Online Stabil</b><br/>Jumlah: <b>${onlineStable} kamera</b><br/>Total Online (termasuk Selesai): <b>${totalOn} / ${totalCam} (${uptimePct}%)</b>`
+        },
+        {
+          label: 'Selesai Hari Ini (Kembali ON)',
+          value: selesai,
+          valText: `${selesai} cam`,
+          meta: 'Kamera pulih kembali online hari ini',
+          centerSub: 'Tercatat pada seksi SELESAI',
+          color: '#0a84ff',
+          tooltipHtml: `<b>🔵 Selesai Hari Ini</b><br/>Jumlah: <b>${selesai} kamera</b> kembali online pada tanggal laporan ini.`
+        },
+        {
+          label: 'Pending (> 1 Hari OFF)',
+          value: pending + otherOff,
+          valText: `${pending + otherOff} cam`,
+          meta: 'Offline berkelanjutan dari hari sebelumnya',
+          centerSub: 'Tercatat di CCTV PENDING',
+          color: '#ff9f0a',
+          tooltipHtml: `<b>🟠 CCTV Pending (&gt;1 Hari)</b><br/>Jumlah: <b>${pending + otherOff} kamera</b> masih offline dari hari sebelumnya.`
+        },
+        {
+          label: 'Temuan Baru Hari Ini',
+          value: temuan,
+          valText: `${temuan} cam`,
+          meta: 'Baru terdeteksi mati hari ini',
+          centerSub: 'Tercatat pada seksi TEMUAN',
+          color: '#ff453a',
+          tooltipHtml: `<b>🔴 Temuan Baru Hari Ini</b><br/>Jumlah: <b>${temuan} kamera</b> baru terdeteksi offline hari ini.`
+        }
+      ];
+
+      renderModernPieChart(
+        'monStatusPieBox',
+        'monStatusPie',
+        items,
+        {
+          kicker: 'Uptime All Branch',
+          val: `${uptimePct}%`,
+          pct: `${totalOn} ON • ${totalOff} OFF`,
+          sub: `${totalCam} Kamera (${branches.length} NVR)`
+        },
+        `Tanggal: ${data.selected_date || '-'}`
+      );
+    }
+
+    function renderMonitorDistPie(data) {
+      const branches = (data && data.branches) || [];
+      const s = (data && data.report && data.report.summary) || {};
+      const slotSum = (data && data.slot_summary) || {};
+      const mode = monDistPieMode || 'region';
+
+      if (mode === 'slots') {
+        const totSlots = Number(slotSum.total_slots || 0);
+        const usedSlots = Number(slotSum.used_slots || s.total_cameras || 0);
+        const unusedSlots = Number(slotSum.unused_slots || Math.max(0, totSlots - usedSlots));
+        const utilPct = totSlots > 0 ? ((usedSlots / totSlots) * 100).toFixed(1) : '0.0';
+        const availBranches = branches
+          .map(b => ({ name: b.short_name, free: Math.max(0, Number(b.nvr_total_channels || 0) - Number(b.total_cameras || 0)) }))
+          .filter(x => x.free > 0)
+          .sort((a, b) => b.free - a.free);
+
+        const items = [
+          {
+            label: 'Slot Terpakai (Kamera Terpasang)',
+            value: usedSlots,
+            valText: `${usedSlots} slot`,
+            meta: `Aktif terpasang di ${branches.length} NVR`,
+            centerSub: `${utilPct}% dari total kapasitas`,
+            color: '#06b6d4',
+            tooltipHtml: `<b>🔌 Slot Channel Terpakai</b><br/>Terpasang: <b>${usedSlots} / ${totSlots} slot (${utilPct}%)</b>`
+          },
+          {
+            label: 'Slot Kosong (Tersedia)',
+            value: unusedSlots,
+            valText: `${unusedSlots} slot`,
+            meta: availBranches.length
+              ? `Terbanyak: ${availBranches.slice(0, 3).map(x => `${x.name} (${x.free})`).join(', ')}`
+              : 'Semua slot NVR terisi penuh',
+            centerSub: `Siap tambah ${unusedSlots} kamera`,
+            color: '#8b5cf6',
+            tooltipHtml: `<b>🟣 Slot Channel Kosong</b><br/>Tersedia: <b>${unusedSlots} slot</b><br/>${availBranches.length ? _escSvg(availBranches.slice(0, 6).map(x => `${x.name}: ${x.free} kosong`).join('<br/>')) : 'Tidak ada slot kosong'}`
+          }
+        ];
+
+        renderModernPieChart(
+          'monDistPieBox',
+          'monDistPie',
+          items,
+          {
+            kicker: 'Utilisasi Slot',
+            val: `${utilPct}%`,
+            pct: `${usedSlots} / ${totSlots}`,
+            sub: `${unusedSlots} Slot Kosong`
+          },
+          'Mode: Kapasitas Channel NVR'
+        );
+        return;
+      }
+
+      if (mode === 'branch') {
+        const sorted = [...branches].sort((a, b) => Number(b.total_cameras || 0) - Number(a.total_cameras || 0));
+        const items = sorted.map((b, i) => {
+          const tot = Number(b.total_cameras || 0);
+          const on = Number(b.online_count || 0);
+          const off = Number(b.offline_count || 0);
+          const up = tot > 0 ? ((on / tot) * 100).toFixed(1) : '0.0';
+          return {
+            label: b.short_name,
+            value: tot,
+            valText: `${tot} cam`,
+            meta: `ON ${on} • OFF ${off} (${up}%)`,
+            centerSub: `ON ${on} / OFF ${off} • ${up}%`,
+            color: PIE_MODERN_PALETTE[i % PIE_MODERN_PALETTE.length],
+            tooltipHtml: `<b>${_escSvg(b.short_name)}</b><br/>Total Kamera: <b>${tot} kamera</b><br/>Status: <b>${on} ON</b> / <b>${off} OFF</b> (${up}%)<br/>Wilayah: ${_escSvg(b.region_group || '-')}`
+          };
+        });
+
+        renderModernPieChart(
+          'monDistPieBox',
+          'monDistPie',
+          items,
+          {
+            kicker: 'Total Kamera',
+            val: `${s.total_cameras || 0}`,
+            pct: `${branches.length} NVR`,
+            sub: `${s.total_online || 0} ON • ${s.total_offline || 0} OFF`
+          },
+          'Mode: Proporsi per Cabang'
+        );
+        return;
+      }
+
+      // Default mode: 'region'
+      const regMap = {};
+      branches.forEach(b => {
+        const key = (b.region_group || 'Lainnya').trim() || 'Lainnya';
+        if (!regMap[key]) regMap[key] = { name: key, total: 0, on: 0, off: 0, nvrs: [] };
+        regMap[key].total += Number(b.total_cameras || 0);
+        regMap[key].on += Number(b.online_count || 0);
+        regMap[key].off += Number(b.offline_count || 0);
+        regMap[key].nvrs.push(b.short_name);
+      });
+      const regs = Object.values(regMap).sort((a, b) => b.total - a.total);
+      const items = regs.map((rg, i) => {
+        const up = rg.total > 0 ? ((rg.on / rg.total) * 100).toFixed(1) : '0.0';
+        return {
+          label: rg.name,
+          value: rg.total,
+          valText: `${rg.total} cam`,
+          meta: `${rg.nvrs.length} NVR • ON ${rg.on} / OFF ${rg.off} (${up}%)`,
+          centerSub: `${rg.nvrs.length} NVR • Uptime ${up}%`,
+          color: PIE_MODERN_PALETTE[i % PIE_MODERN_PALETTE.length],
+          tooltipHtml: `<b>📍 Wilayah ${_escSvg(rg.name)}</b><br/>Total: <b>${rg.total} kamera</b> (${rg.nvrs.length} NVR)<br/>Status: <b>${rg.on} ON</b> / <b>${rg.off} OFF</b> (${up}%)<br/>Cabang: ${_escSvg(rg.nvrs.join(', '))}`
+        };
+      });
+
+      renderModernPieChart(
+        'monDistPieBox',
+        'monDistPie',
+        items,
+        {
+          kicker: 'Total Wilayah',
+          val: `${regs.length} Area`,
+          pct: `${s.total_cameras || 0} CCTV`,
+          sub: `${branches.length} NVR Aktif`
+        },
+        'Mode: Proporsi per Wilayah'
+      );
+    }
+    const PIE_MODERN_PALETTE = [
+      '#06b6d4', '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b',
+      '#ec4899', '#14b8a6', '#6366f1', '#22c55e', '#f97316',
+      '#a855f7', '#0ea5e9', '#eab308', '#f43f5e', '#84cc16', '#38bdf8'
+    ];
+    const _pieRegistry = {};
+
+    function setStorageDistPieMode(mode) {
+      stDistPieMode = mode;
+      document.querySelectorAll('#stDistPieModes .pie-mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      if (storageState) renderStorageDistributionPie(storageState);
+    }
+
+    function setStorageHealthPieMode(mode) {
+      stHealthPieMode = mode;
+      document.querySelectorAll('#stHealthPieModes .pie-mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      if (storageState) renderStorageHealthPie(storageState);
+    }
+
+    function _pieArcPath(cx, cy, rOuter, rInner, startDeg, endDeg) {
+      const toRad = d => (d - 90) * Math.PI / 180;
+      const sx1 = cx + rOuter * Math.cos(toRad(startDeg));
+      const sy1 = cy + rOuter * Math.sin(toRad(startDeg));
+      const ex1 = cx + rOuter * Math.cos(toRad(endDeg));
+      const ey1 = cy + rOuter * Math.sin(toRad(endDeg));
+      const sx2 = cx + rInner * Math.cos(toRad(endDeg));
+      const sy2 = cy + rInner * Math.sin(toRad(endDeg));
+      const ex2 = cx + rInner * Math.cos(toRad(startDeg));
+      const ey2 = cy + rInner * Math.sin(toRad(startDeg));
+      const large = (endDeg - startDeg) > 180 ? 1 : 0;
+      return `M ${sx1.toFixed(2)} ${sy1.toFixed(2)} A ${rOuter} ${rOuter} 0 ${large} 1 ${ex1.toFixed(2)} ${ey1.toFixed(2)} L ${sx2.toFixed(2)} ${sy2.toFixed(2)} A ${rInner} ${rInner} 0 ${large} 0 ${ex2.toFixed(2)} ${ey2.toFixed(2)} Z`;
+    }
+
+    function _pieActivate(chartKey, idx, isPinToggle = false) {
+      const reg = _pieRegistry[chartKey];
+      if (!reg) return;
+      if (isPinToggle) {
+        reg.pinnedIdx = reg.pinnedIdx === idx ? null : idx;
+      }
+      const activeIdx = idx !== null ? idx : reg.pinnedIdx;
+      const stage = document.getElementById(`${chartKey}_stage`);
+      const legend = document.getElementById(`${chartKey}_legend`);
+      if (!stage || !legend) return;
+
+      stage.classList.toggle('has-active', activeIdx !== null);
+      stage.querySelectorAll('.pie-slice').forEach(el => {
+        el.classList.toggle('is-active', Number(el.dataset.idx) === activeIdx);
+      });
+      legend.querySelectorAll('.pie-legend-item').forEach(el => {
+        el.classList.toggle('is-active', Number(el.dataset.idx) === activeIdx);
+      });
+
+      const kickerEl = document.getElementById(`${chartKey}_kicker`);
+      const valEl = document.getElementById(`${chartKey}_val`);
+      const pctEl = document.getElementById(`${chartKey}_pct`);
+      const subEl = document.getElementById(`${chartKey}_sub`);
+      if (activeIdx !== null && reg.items[activeIdx]) {
+        const it = reg.items[activeIdx];
+        kickerEl.textContent = it.label;
+        valEl.textContent = it.valText;
+        valEl.style.color = it.color;
+        pctEl.textContent = `${it.pct.toFixed(1)}%`;
+        pctEl.style.color = it.color;
+        subEl.textContent = it.centerSub || '';
+      } else {
+        kickerEl.textContent = reg.defaultCenter.kicker;
+        valEl.textContent = reg.defaultCenter.val;
+        valEl.style.color = '';
+        pctEl.textContent = reg.defaultCenter.pct;
+        pctEl.style.color = '#38bdf8';
+        subEl.textContent = reg.defaultCenter.sub;
+      }
+    }
+
+    function renderModernPieChart(containerId, chartKey, items, defaultCenter, hintText) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const validItems = items.filter(it => it.value > 0);
+      const total = validItems.reduce((acc, it) => acc + it.value, 0);
+
+      if (!validItems.length || total <= 0) {
+        box.innerHTML = `<div style="padding:32px 16px; text-align:center; color:var(--muted); font-size:0.84rem;">Belum ada data untuk ditampilkan pada diagram pie. Klik <b>Cek Storage</b> di atas.</div>`;
+        return;
+      }
+
+      const cx = 140, cy = 140, rOuter = 114, rInner = 68;
+      const gapDeg = validItems.length > 1 ? 1.4 : 0;
+      let cursor = 0;
+
+      const computed = validItems.map((it, idx) => {
+        const pct = (it.value / total) * 100;
+        const sweep = (it.value / total) * 360;
+        const startDeg = cursor + gapDeg / 2;
+        const endDeg = validItems.length === 1 ? 359.99 : Math.max(startDeg + 0.6, cursor + sweep - gapDeg / 2);
+        const midDeg = cursor + sweep / 2;
+        cursor += sweep;
+        const midRad = (midDeg - 90) * Math.PI / 180;
+        const tx = (Math.cos(midRad) * 8).toFixed(2);
+        const ty = (Math.sin(midRad) * 8).toFixed(2);
+        return { ...it, idx, pct, startDeg, endDeg, tx, ty };
+      });
+
+      _pieRegistry[chartKey] = { items: computed, defaultCenter, pinnedIdx: null };
+
+      let slicesSvg = '';
+      computed.forEach((it, idx) => {
+        const d = _pieArcPath(cx, cy, rOuter, rInner, it.startDeg, it.endDeg);
+        const tip = (it.tooltipHtml || `<b>${_escSvg(it.label)}</b><br/>${_escSvg(it.valText)} (${it.pct.toFixed(1)}%)`).replace(/'/g, '&#39;');
+        const delayMs = Math.min(idx * 28, 320);
+        slicesSvg += `
+          <path class="pie-slice" data-idx="${idx}" d="${d}" fill="${it.color}"
+            style="--tx:${it.tx}px; --ty:${it.ty}px; --glow:${it.color}99; animation-delay:${delayMs}ms;"
+            onmouseenter="_pieActivate('${chartKey}', ${idx}, false)"
+            onmousemove="showChartTooltip(event, '${tip}')"
+            onmouseleave="_pieActivate('${chartKey}', null, false); hideChartTooltip();"
+            onclick="_pieActivate('${chartKey}', ${idx}, true)" />
+        `;
+      });
+
+      const legendHtml = computed.map((it, idx) => {
+        const tip = (it.tooltipHtml || `<b>${_escSvg(it.label)}</b><br/>${_escSvg(it.valText)} (${it.pct.toFixed(1)}%)`).replace(/'/g, '&#39;');
+        return `
+          <div class="pie-legend-item" data-idx="${idx}" style="--item-col:${it.color};"
+            onmouseenter="_pieActivate('${chartKey}', ${idx}, false)"
+            onmousemove="showChartTooltip(event, '${tip}')"
+            onmouseleave="_pieActivate('${chartKey}', null, false); hideChartTooltip();"
+            onclick="_pieActivate('${chartKey}', ${idx}, true)">
+            <div class="pie-legend-left">
+              <span class="pie-legend-swatch" style="background:${it.color};"></span>
+              <div style="min-width:0;">
+                <div class="pie-legend-name">${_escSvg(it.label)}</div>
+                ${it.meta ? `<div class="pie-legend-meta">${_escSvg(it.meta)}</div>` : ''}
+              </div>
+            </div>
+            <div class="pie-legend-right">
+              <span class="pie-legend-val">${_escSvg(it.valText)}</span>
+              <span class="pie-legend-pct" style="color:${it.color}; background:${it.color}22;">${it.pct.toFixed(1)}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="pie-layout">
+          <div class="pie-stage" id="${chartKey}_stage">
+            <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="${chartKey}_bgGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1e293b" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#0b1120" stop-opacity="0.98" />
+                </radialGradient>
+              </defs>
+              <circle cx="140" cy="140" r="118" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="3 4" />
+              <circle cx="140" cy="140" r="64" class="pie-donut-core" />
+              ${slicesSvg}
+              <circle cx="140" cy="140" r="68" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" pointer-events="none" />
+            </svg>
+            <div class="pie-center-box">
+              <div class="pie-center-kicker" id="${chartKey}_kicker">${_escSvg(defaultCenter.kicker)}</div>
+              <div class="pie-center-val" id="${chartKey}_val">${_escSvg(defaultCenter.val)}</div>
+              <div class="pie-center-pct" id="${chartKey}_pct">${_escSvg(defaultCenter.pct)}</div>
+              <div class="pie-center-sub" id="${chartKey}_sub">${_escSvg(defaultCenter.sub)}</div>
+            </div>
+          </div>
+          <div class="pie-legend-list" id="${chartKey}_legend">${legendHtml}</div>
+        </div>
+        <div class="pie-hint-bar">
+          <span>✨ Arahkan kursor ke segmen/daftar untuk detail realtime • Klik untuk kunci pilihan</span>
+          <span>${_escSvg(hintText || '')}</span>
+        </div>
+      `;
+    }
+
+    function renderStorageDistributionPie(data) {
+      const rows = (data && data.rows) || [];
+      const s = (data && data.summary) || {};
+      const mode = stDistPieMode || 'storage';
+
+      let sorted = [...rows];
+      let defaultCenter = {};
+      let items = [];
+
+      if (mode === 'cctv') {
+        sorted.sort((a, b) => (b.camera_count || 0) - (a.camera_count || 0));
+        items = sorted.map((r, i) => ({
+          label: r.short_name,
+          value: Number(r.camera_count || 0),
+          valText: `${r.camera_count || 0} cam`,
+          meta: `ON ${r.online_cameras} • OFF ${r.offline_cameras} • ${r.total_tb} TB`,
+          centerSub: `ON ${r.online_cameras} / OFF ${r.offline_cameras}`,
+          color: PIE_MODERN_PALETTE[i % PIE_MODERN_PALETTE.length],
+          tooltipHtml: `<b>${_escSvg(r.device_label)}</b><br/>Jumlah CCTV: <b>${r.camera_count} kamera</b> (ON: ${r.online_cameras}, OFF: ${r.offline_cameras})<br/>Storage: ${_escSvg(r.storage_text)} (${r.total_tb} TB)<br/>Aktual Record: ${r.actual_days !== null ? r.actual_days + ' hari' : '-'}`
+        }));
+        defaultCenter = {
+          kicker: 'Total CCTV',
+          val: `${s.total_cctv || 0}`,
+          pct: '100%',
+          sub: `${s.total_nvrs || rows.length} NVR Cabang`
+        };
+      } else if (mode === 'hdd') {
+        sorted.sort((a, b) => (b.hdd_count || 0) - (a.hdd_count || 0) || (b.total_tb || 0) - (a.total_tb || 0));
+        items = sorted.map((r, i) => ({
+          label: r.short_name,
+          value: Number(r.hdd_count || 0),
+          valText: `${r.hdd_count || 0} HDD`,
+          meta: `${r.storage_text} (${r.total_tb} TB)`,
+          centerSub: `${r.total_tb} TB • ${r.camera_count} CCTV`,
+          color: PIE_MODERN_PALETTE[i % PIE_MODERN_PALETTE.length],
+          tooltipHtml: `<b>${_escSvg(r.device_label)}</b><br/>Slot HDD Terpasang: <b>${r.hdd_count} HDD</b><br/>Susunan: ${_escSvg(r.storage_text)} (Total ${r.total_tb} TB)<br/>Status HDD: ${r.health_status === 'ok' ? '🟢 OK' : '🔴 ' + _escSvg((r.health_status || '').toUpperCase())}`
+        }));
+        defaultCenter = {
+          kicker: 'Total HDD',
+          val: `${s.total_hdd_count || 0} HDD`,
+          pct: `${s.total_storage_tb || 0} TB`,
+          sub: `${s.checked_nvrs || 0}/${s.total_nvrs || rows.length} NVR aktif`
+        };
+      } else {
+        sorted.sort((a, b) => (b.total_tb || 0) - (a.total_tb || 0));
+        items = sorted.map((r, i) => ({
+          label: r.short_name,
+          value: Number(r.total_tb || 0),
+          valText: `${r.total_tb} TB`,
+          meta: `${r.hdd_count} HDD • ${r.camera_count} CCTV • ${r.actual_days !== null ? r.actual_days + 'h' : '-'}`,
+          centerSub: `${r.hdd_count} HDD • Est ${r.estimated_days || 0}h / Akt ${r.actual_days !== null ? r.actual_days + 'h' : '-'}`,
+          color: PIE_MODERN_PALETTE[i % PIE_MODERN_PALETTE.length],
+          tooltipHtml: `<b>${_escSvg(r.device_label)}</b><br/>Kapasitas: <b>${r.total_tb} TB</b> (${_escSvg(r.storage_text)})<br/>Slot: ${r.hdd_count} HDD • ${r.camera_count} CCTV<br/>Estimasi: ${r.estimated_days} hari • Aktual: <b>${r.actual_days !== null ? r.actual_days + ' hari' : '-'}</b>`
+        }));
+        defaultCenter = {
+          kicker: 'Total Storage',
+          val: `${s.total_storage_tb || 0} TB`,
+          pct: `${s.total_hdd_count || 0} HDD`,
+          sub: `${s.total_cctv || 0} CCTV All Branch`
+        };
+      }
+
+      const modeLabel = mode === 'cctv' ? 'Mode: Proporsi CCTV' : (mode === 'hdd' ? 'Mode: Slot HDD Fisik' : 'Mode: Kapasitas Storage TB');
+      renderModernPieChart('stDistPieBox', 'stDistPie', items, defaultCenter, modeLabel);
+    }
+
+    function renderStorageHealthPie(data) {
+      const rows = (data && data.rows) || [];
+      const s = (data && data.summary) || {};
+      const mode = stHealthPieMode || 'retention';
+
+      if (mode === 'cameras') {
+        const totalOn = rows.reduce((a, r) => a + Number(r.online_cameras || 0), 0);
+        const totalOff = rows.reduce((a, r) => a + Number(r.offline_cameras || 0), 0);
+        const totalCam = totalOn + totalOff;
+        const uptimePct = totalCam > 0 ? ((totalOn / totalCam) * 100).toFixed(1) : '0.0';
+        const offBranches = rows.filter(r => (r.offline_cameras || 0) > 0)
+          .sort((a, b) => (b.offline_cameras || 0) - (a.offline_cameras || 0));
+        const offSample = offBranches.slice(0, 4).map(r => `${r.short_name} (${r.offline_cameras})`).join(', ');
+
+        const items = [
+          {
+            label: 'Kamera ONLINE (Aktif)',
+            value: totalOn,
+            valText: `${totalOn} cam`,
+            meta: `Aktif merekam di ${rows.length} NVR`,
+            centerSub: `${totalOn} dari ${totalCam} kamera`,
+            color: '#10b981',
+            tooltipHtml: `<b>Kamera ONLINE</b><br/>Jumlah: <b>${totalOn} kamera</b> (${uptimePct}%)<br/>Tersebar di ${rows.length} NVR aktif`
+          },
+          {
+            label: 'Kamera OFFLINE (Defect)',
+            value: totalOff,
+            valText: `${totalOff} cam`,
+            meta: offSample ? `Terbanyak: ${offSample}` : 'Semua kamera online 🟢',
+            centerSub: `${offBranches.length} cabang terdampak`,
+            color: '#f43f5e',
+            tooltipHtml: `<b>Kamera OFFLINE</b><br/>Jumlah: <b>${totalOff} kamera</b><br/>${offBranches.length ? 'Cabang: ' + _escSvg(offBranches.map(r => `${r.short_name} (${r.offline_cameras})`).join(', ')) : 'Tidak ada kamera offline'}`
+          }
+        ];
+
+        renderModernPieChart(
+          'stHealthPieBox',
+          'stHealthPie',
+          items,
+          {
+            kicker: 'Uptime All Branch',
+            val: `${uptimePct}%`,
+            pct: `${totalOn} ON / ${totalOff} OFF`,
+            sub: `${totalCam} Total Kamera`
+          },
+          'Mode: Rasio Kamera Live'
+        );
+        return;
+      }
+
+      const grpOptimal = [];
+      const grpBelowEst = [];
+      const grpShort = [];
+      const grpNoHdd = [];
+
+      rows.forEach(r => {
+        if (r.hdd_count === 0 || r.health_status === 'no_hdd' || r.actual_days === null || r.actual_days === undefined) {
+          grpNoHdd.push(r);
+        } else if (r.is_short_retention) {
+          grpShort.push(r);
+        } else if (r.is_below_est) {
+          grpBelowEst.push(r);
+        } else {
+          grpOptimal.push(r);
+        }
+      });
+
+      const fmtNames = arr => arr.map(x => x.short_name).join(', ');
+      const items = [
+        {
+          label: 'Optimal (Aktual ≥ Estimasi)',
+          value: grpOptimal.length,
+          valText: `${grpOptimal.length} NVR`,
+          meta: grpOptimal.length ? fmtNames(grpOptimal) : '-',
+          centerSub: 'Retensi sesuai / melebihi target',
+          color: '#10b981',
+          tooltipHtml: `<b>🟢 Retensi Optimal (${grpOptimal.length} NVR)</b><br/>${_escSvg(grpOptimal.map(x => `${x.short_name}: ${x.actual_days}h (Est ${x.estimated_days}h)`).join('<br/>'))}`
+        },
+        {
+          label: 'Di Bawah Estimasi (≥ 30 Hari)',
+          value: grpBelowEst.length,
+          valText: `${grpBelowEst.length} NVR`,
+          meta: grpBelowEst.length ? fmtNames(grpBelowEst) : '-',
+          centerSub: 'Masih aman ≥30h, pantau bitrate',
+          color: '#f59e0b',
+          tooltipHtml: `<b>🟡 Di Bawah Estimasi (${grpBelowEst.length} NVR)</b><br/>${_escSvg(grpBelowEst.map(x => `${x.short_name}: ${x.actual_days}h / Est ${x.estimated_days}h`).join('<br/>'))}`
+        },
+        {
+          label: 'Retensi Kritis (< 30 Hari)',
+          value: grpShort.length,
+          valText: `${grpShort.length} NVR`,
+          meta: grpShort.length ? fmtNames(grpShort) : '-',
+          centerSub: 'Perlu upgrade HDD / cek rekaman',
+          color: '#f43f5e',
+          tooltipHtml: `<b>🔴 Retensi Kritis &lt; 30 Hari (${grpShort.length} NVR)</b><br/>${_escSvg(grpShort.map(x => `${x.short_name}: ${x.actual_days}h (${x.storage_text})`).join('<br/>'))}`
+        },
+        {
+          label: 'HDD Tidak Terdeteksi / Belum Dicek',
+          value: grpNoHdd.length,
+          valText: `${grpNoHdd.length} NVR`,
+          meta: grpNoHdd.length ? fmtNames(grpNoHdd) : '-',
+          centerSub: 'Perlu pengecekan fisik HDD NVR',
+          color: '#64748b',
+          tooltipHtml: `<b>⚫ HDD Tidak Terdeteksi (${grpNoHdd.length} NVR)</b><br/>${_escSvg(grpNoHdd.map(x => `${x.short_name}: ${x.storage_text}`).join('<br/>'))}`
+        }
+      ];
+
+      const healthyPct = rows.length > 0 ? Math.round(((grpOptimal.length + grpBelowEst.length) / rows.length) * 100) : 0;
+      renderModernPieChart(
+        'stHealthPieBox',
+        'stHealthPie',
+        items,
+        {
+          kicker: 'Retensi ≥ 30 Hari',
+          val: `${healthyPct}%`,
+          pct: `${grpOptimal.length + grpBelowEst.length}/${rows.length} NVR`,
+          sub: `Rata² Aktual ${s.avg_actual_days !== null && s.avg_actual_days !== undefined ? s.avg_actual_days + 'h' : '-'}`
+        },
+        'Mode: Kesehatan Retensi HDD'
+      );
     }
 
     function openStorageEditModal(branchId) {
@@ -6050,10 +7536,16 @@
       openEmailTab();
     }
 
+    function onEmailWeekModeChange() {
+      const el = document.getElementById('emCustomWeekDate');
+      if (el) el.value = '';
+      loadEmailPreview(true);
+    }
+
     function clearEmailCustomDate() {
       const el = document.getElementById('emCustomWeekDate');
       if (el) el.value = '';
-      loadEmailPreview();
+      loadEmailPreview(true);
     }
 
     function onSmtpSecurityChange() {
@@ -6311,7 +7803,11 @@
         document.getElementById('emPrevCc').textContent = ccTyped || ((data.cc_list && data.cc_list.length) ? data.cc_list.join(', ') : '-');
         emailAttachmentsState = {
           builtin: data.builtin_attachments || [],
-          custom: data.custom_attachments || []
+          custom: data.custom_attachments || [],
+          previews: {
+            recap: data.recap_png_b64 ? `data:${data.recap_mime || 'image/png'};base64,${data.recap_png_b64}` : '',
+            storage: data.storage_png_b64 ? `data:${data.storage_mime || 'image/png'};base64,${data.storage_png_b64}` : ''
+          }
         };
         renderEmailAttachmentsList();
         const editor = document.getElementById('emPreviewEditor');
@@ -6402,17 +7898,23 @@
           ? `<span style="font-size:0.68rem; background:#3f3f46; color:#fbbf24; padding:1px 6px; border-radius:4px;">Nonaktif di checkbox kiri</span>`
           : '';
 
+        const previewDataUri = (emailAttachmentsState.previews && emailAttachmentsState.previews[slot]) || '';
+        const thumbHtml = previewDataUri
+          ? `<img src="${previewDataUri}" alt="${_escAttHtml(b.filename)}" class="att-thumb" onclick="openEmailAttachmentPreview('builtin','${slot}')" title="Klik untuk preview gambar lampiran" />`
+          : `<span>${bdg.icon}</span>`;
+
         rows.push(`
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:6px 9px; background:#111827; border:1px solid #1f2937; border-radius:8px;">
             <div style="display:flex; align-items:center; gap:7px; min-width:0; flex:1;">
-              <span>${bdg.icon}</span>
+              ${thumbHtml}
               <span style="font-size:0.68rem; background:${bdg.bg}; color:${bdg.color}; padding:1px 6px; border-radius:4px; font-weight:700;">${bdg.label}</span>
               ${statusTag}
               ${uncheckedHint}
-              <span title="${_escAttHtml(b.filename)}" style="color:#f1f5f9; font-weight:600; font-size:0.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${_escAttHtml(b.filename)}</span>
+              <span onclick="openEmailAttachmentPreview('builtin','${slot}')" title="Klik untuk preview: ${_escAttHtml(b.filename)}" style="color:#f1f5f9; font-weight:600; font-size:0.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; text-decoration:underline dotted rgba(148,163,184,0.45);">${_escAttHtml(b.filename)}</span>
               ${sizeStr ? `<span style="color:#64748b; font-size:0.71rem; flex-shrink:0;">(${sizeStr})</span>` : ''}
             </div>
             <div style="display:flex; gap:5px; flex-wrap:wrap; flex-shrink:0;">
+              <button type="button" class="btn-primary btn-sm" style="padding:3px 9px; font-size:0.74rem; background:#0284c7;" onclick="openEmailAttachmentPreview('builtin','${slot}')" title="Lihat preview lampiran gambar ini">👁️ Preview</button>
               <button type="button" class="btn-outline btn-sm" style="padding:3px 8px; font-size:0.74rem;" onclick="downloadEmailPng('${slot}')" title="${shortBtnLabel}">📥 Download</button>
               <button type="button" class="btn-outline btn-sm" style="padding:3px 8px; font-size:0.74rem;" onclick="openEditEmailAttachmentModal('builtin','${slot}')" title="Edit nama file atau ganti gambar SS">✏️ Edit</button>
               <button type="button" class="btn-outline btn-sm" style="padding:3px 8px; font-size:0.74rem; color:#f87171; border-color:rgba(248,113,113,0.4);" onclick="deleteEmailAttachmentUI('builtin','${slot}','${_escAttHtml(b.filename)}')" title="Hapus dari lampiran email">🗑️ Hapus</button>
@@ -6424,16 +7926,21 @@
       customs.forEach(c => {
         const bdg = _getAttachmentBadge(c.ext);
         const sizeStr = _fmtFileSize(c.size);
+        const isImg = ['.png', '.jpg', '.jpeg', '.gif', '.webp'].includes(String(c.ext || '').toLowerCase());
+        const thumbHtml = isImg
+          ? `<img src="/api/email/attachments/download/${encodeURIComponent(c.id)}?inline=1" alt="${_escAttHtml(c.filename)}" class="att-thumb" onclick="openEmailAttachmentPreview('custom','${_escAttHtml(c.id)}')" title="Klik untuk preview gambar lampiran" />`
+          : `<span>${bdg.icon}</span>`;
         rows.push(`
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:6px 9px; background:#0f1d2e; border:1px solid #1e3a5f; border-radius:8px;">
             <div style="display:flex; align-items:center; gap:7px; min-width:0; flex:1;">
-              <span>${bdg.icon}</span>
+              ${thumbHtml}
               <span style="font-size:0.68rem; background:${bdg.bg}; color:${bdg.color}; padding:1px 6px; border-radius:4px; font-weight:700;">${bdg.label}</span>
               <span style="font-size:0.68rem; background:#064e3b; color:#6ee7b7; padding:1px 6px; border-radius:4px; font-weight:600;">UPLOAD</span>
-              <span title="${_escAttHtml(c.filename)}" style="color:#f1f5f9; font-weight:600; font-size:0.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${_escAttHtml(c.filename)}</span>
+              <span onclick="openEmailAttachmentPreview('custom','${_escAttHtml(c.id)}')" title="Klik untuk preview: ${_escAttHtml(c.filename)}" style="color:#f1f5f9; font-weight:600; font-size:0.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; text-decoration:underline dotted rgba(148,163,184,0.45);">${_escAttHtml(c.filename)}</span>
               ${sizeStr ? `<span style="color:#64748b; font-size:0.71rem; flex-shrink:0;">(${sizeStr})</span>` : ''}
             </div>
             <div style="display:flex; gap:5px; flex-wrap:wrap; flex-shrink:0;">
+              <button type="button" class="btn-primary btn-sm" style="padding:3px 9px; font-size:0.74rem; background:#0284c7;" onclick="openEmailAttachmentPreview('custom','${_escAttHtml(c.id)}')" title="Lihat preview file lampiran">👁️ Preview</button>
               <button type="button" class="btn-outline btn-sm" style="padding:3px 8px; font-size:0.74rem;" onclick="downloadCustomEmailAttachment('${_escAttHtml(c.id)}')" title="Download file lampiran">📥 Download</button>
               <button type="button" class="btn-outline btn-sm" style="padding:3px 8px; font-size:0.74rem;" onclick="openEditEmailAttachmentModal('custom','${_escAttHtml(c.id)}')" title="Edit nama atau ganti file">✏️ Edit</button>
               <button type="button" class="btn-outline btn-sm" style="padding:3px 8px; font-size:0.74rem; color:#f87171; border-color:rgba(248,113,113,0.4);" onclick="deleteEmailAttachmentUI('custom','${_escAttHtml(c.id)}','${_escAttHtml(c.filename)}')" title="Hapus file lampiran">🗑️ Hapus</button>
@@ -6502,6 +8009,168 @@
     function downloadCustomEmailAttachment(attId) {
       window.open('/api/email/attachments/download/' + encodeURIComponent(attId), '_blank');
     }
+
+    let _emAttPreviewItems = [];
+    let _emAttPreviewIdx = 0;
+    let _emAttPreviewZoom = 0; // 0 = Fit to container
+
+    function _buildBuiltinEmailInlineUrl(slot) {
+      const mode = (document.getElementById('emWeekMode') && document.getElementById('emWeekMode').value) || 'previous_week';
+      const customDt = ((document.getElementById('emCustomWeekDate') && document.getElementById('emCustomWeekDate').value) || '').trim();
+      const qs = new URLSearchParams({ week_mode: mode, inline: '1' });
+      if (customDt) qs.set('week_start', customDt);
+      const endpoint = slot === 'storage' ? '/api/email/image/storage.png' : '/api/email/image/recap.png';
+      return endpoint + '?' + qs.toString();
+    }
+
+    function _collectPreviewableEmailAttachments() {
+      const list = [];
+      (emailAttachmentsState.builtin || []).filter(b => !b.deleted).forEach(b => {
+        const ext = (b.filename || '.png').includes('.') ? '.' + (b.filename || '.png').split('.').pop().toLowerCase() : '.png';
+        const dataUri = (emailAttachmentsState.previews && emailAttachmentsState.previews[b.slot]) || '';
+        const inlineUrl = _buildBuiltinEmailInlineUrl(b.slot);
+        list.push({
+          kind: 'builtin',
+          key: b.slot,
+          filename: b.filename || (b.slot + '.png'),
+          label: b.label || b.slot,
+          ext,
+          size: b.size || 0,
+          sourceTag: (b.is_custom_file || (b.filename && b.default_filename && b.filename !== b.default_filename)) ? 'DIEDIT' : 'OTOMATIS',
+          previewSrc: dataUri || inlineUrl,
+          inlineUrl
+        });
+      });
+      (emailAttachmentsState.custom || []).forEach(c => {
+        const ext = String(c.ext || '').toLowerCase() || ((c.filename || '').includes('.') ? '.' + c.filename.split('.').pop().toLowerCase() : '');
+        const inlineUrl = '/api/email/attachments/download/' + encodeURIComponent(c.id) + '?inline=1';
+        list.push({
+          kind: 'custom',
+          key: c.id,
+          filename: c.filename || c.id,
+          label: 'Lampiran Upload',
+          ext,
+          size: c.size || 0,
+          sourceTag: 'UPLOAD',
+          previewSrc: inlineUrl,
+          inlineUrl
+        });
+      });
+      return list;
+    }
+
+    function openEmailAttachmentPreview(kind, key) {
+      _emAttPreviewItems = _collectPreviewableEmailAttachments();
+      if (!_emAttPreviewItems.length) {
+        showToast('Tidak ada lampiran yang bisa di-preview.', true);
+        return;
+      }
+      const foundIdx = _emAttPreviewItems.findIndex(x => x.kind === kind && x.key === key);
+      _emAttPreviewIdx = foundIdx >= 0 ? foundIdx : 0;
+      _emAttPreviewZoom = 0;
+      renderEmailAttachmentPreviewModal();
+      openModal('emailAttachPreviewModal');
+    }
+
+    function stepEmailAttachmentPreview(delta) {
+      if (_emAttPreviewItems.length <= 1) return;
+      _emAttPreviewIdx = (_emAttPreviewIdx + delta + _emAttPreviewItems.length) % _emAttPreviewItems.length;
+      _emAttPreviewZoom = 0;
+      renderEmailAttachmentPreviewModal();
+    }
+
+    function adjustEmailAttachZoom(delta) {
+      if (delta === 0) {
+        _emAttPreviewZoom = 0;
+      } else {
+        const cur = _emAttPreviewZoom === 0 ? 1.0 : _emAttPreviewZoom;
+        _emAttPreviewZoom = Math.max(0.4, Math.min(2.6, Math.round((cur + delta) * 10) / 10));
+      }
+      const img = document.getElementById('emAttPreviewImg');
+      const lbl = document.getElementById('emAttZoomLabel');
+      if (img) {
+        if (_emAttPreviewZoom === 0) {
+          img.style.maxWidth = '100%';
+          img.style.width = 'auto';
+        } else {
+          img.style.maxWidth = 'none';
+          img.style.width = `${Math.round(_emAttPreviewZoom * 100)}%`;
+        }
+      }
+      if (lbl) lbl.textContent = _emAttPreviewZoom === 0 ? 'Fit' : `${Math.round(_emAttPreviewZoom * 100)}%`;
+    }
+
+    function renderEmailAttachmentPreviewModal() {
+      const it = _emAttPreviewItems[_emAttPreviewIdx];
+      if (!it) return;
+      const bdg = _getAttachmentBadge(it.ext);
+      const titleEl = document.getElementById('emAttPrevTitle');
+      const metaEl = document.getElementById('emAttPrevMeta');
+      const counterEl = document.getElementById('emAttPrevCounter');
+      const stage = document.getElementById('emAttPreviewStage');
+      const zoomCtrl = document.getElementById('emAttZoomControls');
+      const prevBtn = document.getElementById('emAttPrevBtnPrev');
+      const nextBtn = document.getElementById('emAttPrevBtnNext');
+
+      if (titleEl) {
+        titleEl.innerHTML = `${bdg.icon} <span style="font-size:0.72rem; background:${bdg.bg}; color:${bdg.color}; padding:2px 7px; border-radius:5px; font-weight:700;">${bdg.label}</span> <span style="overflow:hidden; text-overflow:ellipsis;">${_escAttHtml(it.filename)}</span>`;
+      }
+      if (metaEl) {
+        const sz = _fmtFileSize(it.size);
+        metaEl.textContent = `${it.label} • Status: ${it.sourceTag}${sz ? ' • Ukuran: ' + sz : ''}`;
+      }
+      if (counterEl) counterEl.textContent = `${_emAttPreviewIdx + 1} / ${_emAttPreviewItems.length}`;
+      if (prevBtn) prevBtn.disabled = _emAttPreviewItems.length <= 1;
+      if (nextBtn) nextBtn.disabled = _emAttPreviewItems.length <= 1;
+
+      const isImage = ['.png', '.jpg', '.jpeg', '.gif', '.webp'].includes(it.ext) || it.kind === 'builtin';
+      const isPdf = it.ext === '.pdf';
+
+      if (zoomCtrl) zoomCtrl.style.display = isImage ? 'inline-flex' : 'none';
+      const zoomLbl = document.getElementById('emAttZoomLabel');
+      if (zoomLbl) zoomLbl.textContent = 'Fit';
+
+      if (isImage) {
+        stage.innerHTML = `<img id="emAttPreviewImg" src="${it.previewSrc}" alt="${_escAttHtml(it.filename)}" style="max-width:100%; width:auto; cursor:zoom-in;" onclick="adjustEmailAttachZoom(_emAttPreviewZoom === 0 ? 0.5 : 0)" title="Klik gambar untuk Zoom 150% / Fit" />`;
+      } else if (isPdf) {
+        stage.innerHTML = `<iframe src="${it.inlineUrl}" title="${_escAttHtml(it.filename)}"></iframe>`;
+      } else {
+        stage.innerHTML = `
+          <div style="text-align:center; padding:36px 20px; max-width:440px;">
+            <div style="font-size:3rem; margin-bottom:10px;">${bdg.icon}</div>
+            <div style="font-weight:700; color:#f8fafc; font-size:0.98rem; margin-bottom:6px; word-break:break-word;">${_escAttHtml(it.filename)}</div>
+            <div style="color:var(--muted); font-size:0.82rem; margin-bottom:16px;">Format file <b>${bdg.label}</b> tidak dapat dirender langsung di browser. Klik tombol <b>Download File</b> di bawah untuk membukanya.</div>
+            <button type="button" class="btn-primary" onclick="downloadCurrentEmailAttach()">📥 Download &amp; Buka File</button>
+          </div>
+        `;
+      }
+    }
+
+    function openCurrentEmailAttachNewTab() {
+      const it = _emAttPreviewItems[_emAttPreviewIdx];
+      if (!it) return;
+      window.open(it.inlineUrl, '_blank');
+    }
+
+    function downloadCurrentEmailAttach() {
+      const it = _emAttPreviewItems[_emAttPreviewIdx];
+      if (!it) return;
+      if (it.kind === 'builtin') {
+        downloadEmailPng(it.key);
+      } else {
+        downloadCustomEmailAttachment(it.key);
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      const modal = document.getElementById('emailAttachPreviewModal');
+      if (!modal || modal.style.display !== 'flex') return;
+      if (e.key === 'Escape') { closeModal('emailAttachPreviewModal'); }
+      else if (e.key === 'ArrowLeft') { stepEmailAttachmentPreview(-1); }
+      else if (e.key === 'ArrowRight') { stepEmailAttachmentPreview(1); }
+      else if (e.key === '+' || e.key === '=') { adjustEmailAttachZoom(0.2); }
+      else if (e.key === '-') { adjustEmailAttachZoom(-0.2); }
+    });
 
     function openEditEmailAttachmentModal(kind, key) {
       document.getElementById('emAttEditKind').value = kind;
