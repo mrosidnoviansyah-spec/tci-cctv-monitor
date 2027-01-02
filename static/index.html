@@ -247,6 +247,108 @@
       border-color: rgba(255, 255, 255, 0.24);
     }
     .btn-sm { padding: 5px 11px; font-size: 0.77rem; border-radius: 9px; }
+    .btn-icon-del {
+      padding: 4px 6px;
+      font-size: 0.72rem;
+      line-height: 1;
+      border-radius: 6px;
+      background: rgba(255, 69, 58, 0.08);
+      border: 1px solid rgba(255, 69, 58, 0.22);
+      color: #f87171;
+      box-shadow: none;
+      gap: 0;
+    }
+    .btn-icon-del:hover:not(:disabled) {
+      background: rgba(255, 69, 58, 0.2);
+      border-color: rgba(255, 69, 58, 0.45);
+      color: #fecaca;
+      box-shadow: none;
+    }
+    .btn-log-clear {
+      padding: 4px 10px;
+      font-size: 0.73rem;
+      border-radius: 7px;
+      background: rgba(255, 69, 58, 0.12);
+      border: 1px solid rgba(255, 69, 58, 0.3);
+      color: #fca5a5;
+      box-shadow: none;
+    }
+    .btn-log-clear:hover:not(:disabled) {
+      background: rgba(255, 69, 58, 0.24);
+      border-color: rgba(255, 69, 58, 0.5);
+      color: #fff;
+      box-shadow: none;
+    }
+    .hik-selected-wrap {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+    }
+    .hik-selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .hik-selected-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.38);
+      font-size: 0.75rem;
+      color: #e2e8f0;
+      max-width: 100%;
+    }
+    .hik-chip-rm {
+      padding: 1px 5px;
+      font-size: 0.72rem;
+      line-height: 1.1;
+      border-radius: 5px;
+      background: rgba(255, 69, 58, 0.16);
+      border: 1px solid rgba(255, 69, 58, 0.32);
+      color: #fca5a5;
+      box-shadow: none;
+    }
+    .hik-chip-rm:hover:not(:disabled) {
+      background: rgba(255, 69, 58, 0.35);
+      color: #fff;
+      box-shadow: none;
+    }
+    .hik-checklist {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+      padding-right: 2px;
+    }
+    .hik-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+      cursor: pointer;
+      font-size: 0.77rem;
+      color: #e2e8f0;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .hik-check-item:hover {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+    .hik-check-item.is-selected {
+      background: rgba(37, 99, 235, 0.18);
+      border-color: rgba(96, 165, 250, 0.55);
+    }
 
     .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 56px; }
 
@@ -1085,7 +1187,8 @@
       color: #0f172a;
     }
     .monitor-pie-wrap {
-      margin-bottom: 16px;
+      margin-top: 16px;
+      margin-bottom: 0;
     }
     .monitor-pie-wrap .weekly-charts-grid {
       margin-top: 0;
@@ -1182,10 +1285,10 @@
         <button class="btn-outline btn-sm" id="btnResetToday" onclick="resetToToday()" title="Kembali ke hari ini">Hari Ini</button>
         <button class="btn-outline btn-sm" onclick="openImportArchiveModal()" title="Impor teks laporan Defect List WA lama agar tanggal lampau sinkron 100%">📥 Impor WA</button>
       </div>
-      <button class="btn-primary" id="btnCheckAll" onclick="runCheckAll(false)">
+      <button class="btn-primary btn-sm" id="btnCheckAll" onclick="runCheckAll(false)">
         🔄 Cek Semua Cabang Sekarang
       </button>
-      <button class="btn-wa" id="btnCheckAndWA" onclick="openWaSendModal()">
+      <button class="btn-wa btn-sm" id="btnCheckAndWA" onclick="openWaSendModal()">
         📲 Kirim Laporan ke Grup WA
       </button>
     </div>
@@ -1283,40 +1386,6 @@
         <div id="quickSyncStatus" style="margin-top:10px; font-size:0.83rem; display:none;"></div>
       </div>
 
-      <div class="monitor-pie-wrap" id="monitorPieSection">
-        <div class="weekly-charts-grid">
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
-              <div>
-                <h3 class="card-title">🥧 Diagram Pie Status Kamera &amp; Defect</h3>
-                <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Visualisasi realtime kamera online, temuan baru, pending &amp; defect per cabang</div>
-              </div>
-              <div class="pie-mode-tabs" id="monStatusPieModes">
-                <button type="button" class="pie-mode-btn active" data-mode="status" onclick="setMonitorStatusPieMode('status')">📡 Status</button>
-                <button type="button" class="pie-mode-btn" data-mode="defects" onclick="setMonitorStatusPieMode('defects')">🚨 Defect</button>
-                <button type="button" class="pie-mode-btn" data-mode="nvr" onclick="setMonitorStatusPieMode('nvr')">🏢 NVR</button>
-              </div>
-            </div>
-            <div id="monStatusPieBox"></div>
-          </div>
-
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
-              <div>
-                <h3 class="card-title">🗺️ Diagram Pie Distribusi Kamera &amp; Slot NVR</h3>
-                <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Proporsi jumlah kamera per wilayah/cabang serta utilisasi kapasitas slot NVR</div>
-              </div>
-              <div class="pie-mode-tabs" id="monDistPieModes">
-                <button type="button" class="pie-mode-btn active" data-mode="region" onclick="setMonitorDistPieMode('region')">📍 Wilayah</button>
-                <button type="button" class="pie-mode-btn" data-mode="branch" onclick="setMonitorDistPieMode('branch')">🏢 Cabang</button>
-                <button type="button" class="pie-mode-btn" data-mode="slots" onclick="setMonitorDistPieMode('slots')">🔌 Slot NVR</button>
-              </div>
-            </div>
-            <div id="monDistPieBox"></div>
-          </div>
-        </div>
-      </div>
-
       <div class="main-split">
         <div>
           <!-- DYNAMIC TAILWIND CONTROL BAR (SEARCH + FILTER + VIEW MODE) -->
@@ -1376,6 +1445,40 @@
             <div id="waPreviewStatus" style="margin-top:8px; font-size:0.78rem; color:var(--muted);">
               Hitungan ON/OFF pada bagian <b>RECAP</b> dihitung otomatis dari status seluruh kamera aktif sehingga bebas salah hitung.
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="monitor-pie-wrap" id="monitorPieSection">
+        <div class="weekly-charts-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <h3 class="card-title">🥧 Diagram Pie Status Kamera &amp; Defect</h3>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Visualisasi realtime kamera online, temuan baru, pending &amp; defect per cabang</div>
+              </div>
+              <div class="pie-mode-tabs" id="monStatusPieModes">
+                <button type="button" class="pie-mode-btn active" data-mode="status" onclick="setMonitorStatusPieMode('status')">📡 Status</button>
+                <button type="button" class="pie-mode-btn" data-mode="defects" onclick="setMonitorStatusPieMode('defects')">🚨 Defect</button>
+                <button type="button" class="pie-mode-btn" data-mode="nvr" onclick="setMonitorStatusPieMode('nvr')">🏢 NVR</button>
+              </div>
+            </div>
+            <div id="monStatusPieBox"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header" style="align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <h3 class="card-title">🗺️ Diagram Pie Distribusi Kamera &amp; Slot NVR</h3>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Proporsi jumlah kamera per wilayah/cabang serta utilisasi kapasitas slot NVR</div>
+              </div>
+              <div class="pie-mode-tabs" id="monDistPieModes">
+                <button type="button" class="pie-mode-btn active" data-mode="region" onclick="setMonitorDistPieMode('region')">📍 Wilayah</button>
+                <button type="button" class="pie-mode-btn" data-mode="branch" onclick="setMonitorDistPieMode('branch')">🏢 Cabang</button>
+                <button type="button" class="pie-mode-btn" data-mode="slots" onclick="setMonitorDistPieMode('slots')">🔌 Slot NVR</button>
+              </div>
+            </div>
+            <div id="monDistPieBox"></div>
           </div>
         </div>
       </div>
@@ -1945,6 +2048,20 @@
             <div class="kpi-sub">Siap untuk penambahan kamera</div>
           </div>
         </div>
+        <div class="dyn-surface rounded-xl border border-white/10 bg-zinc-900/80 p-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="relative flex-1 min-w-[220px]">
+            <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="branchTableSearchInput" oninput="setBranchTableSearchQuery(this.value)" placeholder="Cari NVR keseluruhan (nama cabang, wilayah, atau Serial Number)..." style="padding-left:34px; padding-right:28px; height:35px; font-size:0.81rem; border-radius:9px;" />
+            <button type="button" id="branchTableSearchClear" onclick="setBranchTableSearchQuery('')" style="display:none; position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:2px 6px; border:none; background:transparent; color:#94a3b8; font-size:0.9rem; box-shadow:none;">×</button>
+          </div>
+          <div class="flex items-center gap-1 rounded-xl bg-black/25 p-1 border border-white/10 flex-wrap">
+            <button type="button" class="dyn-chip active px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent" id="brTblFilterAll" onclick="setBranchTableStatusFilter('all')">Semua</button>
+            <button type="button" class="dyn-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent" id="brTblFilterOnline" onclick="setBranchTableStatusFilter('online')">Online</button>
+            <button type="button" class="dyn-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent" id="brTblFilterOffline" onclick="setBranchTableStatusFilter('offline')">Ada OFF</button>
+            <button type="button" class="dyn-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent" id="brTblFilterUnmapped" onclick="setBranchTableStatusFilter('unmapped')">Belum Dipetakan</button>
+          </div>
+          <div id="branchTableSearchCount" class="text-xs text-zinc-400 font-medium whitespace-nowrap"></div>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -2159,7 +2276,10 @@
     <!-- TAB 4: LOGS -->
     <div id="tab-logs" class="tab-pane">
       <div class="card">
-        <h3 class="card-title" style="margin-bottom:12px;">🕒 Riwayat Pengecekan & Pengiriman WhatsApp Terakhir</h3>
+        <div class="card-header" style="margin-bottom:12px;">
+          <h3 class="card-title">🕒 Riwayat Pengecekan & Pengiriman WhatsApp Terakhir</h3>
+          <button type="button" class="btn-log-clear" id="btnClearAllLogs" onclick="clearAllCheckLogs()" title="Hapus seluruh daftar riwayat pengecekan">Hapus Semua</button>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -2171,6 +2291,7 @@
                 <th>OFF</th>
                 <th>Temuan / Pending / Selesai</th>
                 <th>Status WhatsApp</th>
+                <th style="width:52px; text-align:center;">Aksi</th>
               </tr>
             </thead>
             <tbody id="logsTableBody"></tbody>
@@ -2375,15 +2496,32 @@
         <div class="field">
           <label>Serial Number NVR Hikvision (9 Karakter, pisahkan koma jika &gt;1 NVR)</label>
           <div style="display:flex; gap:8px; align-items:center;">
-            <input type="text" id="editBrSerial" placeholder="contoh: J12345678 atau D87654321" style="flex:1;" />
+            <input type="text" id="editBrSerial" oninput="onManualSerialInput()" placeholder="contoh: J12345678, D87654321" style="flex:1;" />
             <button type="button" class="btn-sm btn-outline" id="btnModalPickHik" onclick="loadHikDevicesInModal()" style="white-space:nowrap; height:38px;">
               🔍 Pilih dari Hik-Connect
             </button>
           </div>
+          <div id="modalSelectedNvrBox" class="hik-selected-wrap" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="font-size:0.75rem; color:#93c5fd; font-weight:600;">
+                Daftar NVR Terpilih (<span id="modalSelectedNvrCount">0</span>)
+                <span id="modalSelectedNvrMeta" style="color:#94a3b8; font-weight:500; margin-left:4px;"></span>
+              </div>
+              <button type="button" class="btn-log-clear" onclick="clearAllSelectedHikDevices()" style="padding:2px 8px; font-size:0.71rem;" title="Kosongkan daftar NVR terpilih">Kosongkan</button>
+            </div>
+            <div id="modalSelectedNvrList" class="hik-selected-chips"></div>
+          </div>
         </div>
         <div id="modalHikPickerBox" style="display:none; margin-bottom:12px; padding:10px; background:#0b1120; border:1px solid rgba(59,130,246,0.4); border-radius:8px;">
-          <div style="font-size:0.78rem; color:#93c5fd; margin-bottom:6px; font-weight:600;">Pilih NVR dari Akun Hik-Connect (otomatis mengisi SN &amp; Channel):</div>
-          <select id="modalHikDeviceSelect" onchange="applyPickedHikDevice()" style="width:100%;"></select>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <div style="font-size:0.78rem; color:#93c5fd; font-weight:600;">Pilih 1 atau Banyak NVR (centang untuk masuk ke daftar pilihan):</div>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <button type="button" class="btn-sm btn-outline" onclick="selectAllFilteredHikDevices()" style="padding:2px 8px; font-size:0.71rem;">Pilih Semua</button>
+              <button type="button" class="btn-sm btn-outline" onclick="document.getElementById('modalHikPickerBox').style.display='none'" style="padding:2px 8px; font-size:0.71rem;">Tutup</button>
+            </div>
+          </div>
+          <input type="text" id="modalHikFilterInput" oninput="renderModalHikChecklist()" placeholder="Cari nama NVR atau Serial Number..." style="padding:6px 9px; font-size:0.78rem; border-radius:7px;" />
+          <div id="modalHikDeviceChecklist" class="hik-checklist"></div>
         </div>
         <div class="field">
           <label>Akun Hik-Connect</label>
@@ -2808,16 +2946,63 @@
       window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4500);
     }
 
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      btn.classList.add('active');
+    const ACTIVE_TAB_STORAGE_KEY = 'tci_active_tab';
+
+    function resolveTabButton(tabId) {
+      return document.querySelector(`.tabs .tab-btn[onclick*="'${tabId}'"]`);
+    }
+
+    function isValidTabId(tabId) {
+      if (!tabId) return false;
+      const pane = document.getElementById(tabId);
+      return Boolean(pane && pane.classList.contains('tab-pane'));
+    }
+
+    function getSavedActiveTabId() {
+      const fromHash = String(window.location.hash || '').replace(/^#/, '').trim();
+      if (isValidTabId(fromHash)) return fromHash;
+      try {
+        const fromStorage = (localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) || '').trim();
+        if (isValidTabId(fromStorage)) return fromStorage;
+      } catch (_) {}
+      return 'tab-monitor';
+    }
+
+    function loadTabSpecificData(tabId) {
       if (tabId === 'tab-settings') loadSettingsForm();
       if (tabId === 'tab-weekly') loadWeeklyRecap(weeklyCurrentStart);
       if (tabId === 'tab-storage') loadDeviceStorage();
       if (tabId === 'tab-email') loadEmailTab();
     }
+
+    function applyActiveTabUi(tabId, btn = null) {
+      if (!isValidTabId(tabId)) return false;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      const targetBtn = btn || resolveTabButton(tabId);
+      if (targetBtn) targetBtn.classList.add('active');
+      try { localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, tabId); } catch (_) {}
+      try {
+        const nextHash = '#' + tabId;
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, '', nextHash);
+        }
+      } catch (_) {}
+      return true;
+    }
+
+    function switchTab(tabId, btn) {
+      if (!applyActiveTabUi(tabId, btn)) return;
+      loadTabSpecificData(tabId);
+    }
+
+    window.addEventListener('hashchange', () => {
+      const hashTab = String(window.location.hash || '').replace(/^#/, '').trim();
+      if (isValidTabId(hashTab)) {
+        switchTab(hashTab, null);
+      }
+    });
 
     function compressChannels(arr) {
       if (!arr || !arr.length) return '';
@@ -3019,6 +3204,7 @@
       renderMonitorPieCharts(data);
       renderBranchTable(data.branches);
       populateDiscoverAccountDropdown();
+      renderDiscoverResultBox();
       renderHikAccountsSettingsList(data.hikconnect_accounts || []);
       renderLogsTable(data.logs);
       if (data.weekly) {
@@ -3665,10 +3851,61 @@
       });
     }
 
+    let _branchTableSearchQuery = '';
+    let _branchTableStatusFilter = 'all';
+
+    function setBranchTableSearchQuery(q) {
+      _branchTableSearchQuery = String(q || '');
+      const inp = document.getElementById('branchTableSearchInput');
+      if (inp && inp.value !== _branchTableSearchQuery) inp.value = _branchTableSearchQuery;
+      const clr = document.getElementById('branchTableSearchClear');
+      if (clr) clr.style.display = _branchTableSearchQuery.trim() ? 'inline-flex' : 'none';
+      if (dashboardState && dashboardState.branches) renderBranchTable(dashboardState.branches);
+    }
+
+    function setBranchTableStatusFilter(mode) {
+      _branchTableStatusFilter = mode || 'all';
+      const map = {
+        all: 'brTblFilterAll',
+        online: 'brTblFilterOnline',
+        offline: 'brTblFilterOffline',
+        unmapped: 'brTblFilterUnmapped'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', k === _branchTableStatusFilter);
+      });
+      if (dashboardState && dashboardState.branches) renderBranchTable(dashboardState.branches);
+    }
+
     function renderBranchTable(branches) {
       const tbody = document.getElementById('branchTableBody');
+      const countEl = document.getElementById('branchTableSearchCount');
       const totalNvrs = branches.length;
-      tbody.innerHTML = branches.map((b, i) => {
+      const q = _branchTableSearchQuery.trim().toLowerCase();
+
+      const indexed = branches.map((b, origIdx) => ({ b, origIdx }));
+      const filtered = indexed.filter(({ b }) => {
+        if (_branchTableStatusFilter === 'online' && (b.nvr_online === 0 || Number(b.offline_count || 0) > 0)) return false;
+        if (_branchTableStatusFilter === 'offline' && !(b.nvr_online === 0 || Number(b.offline_count || 0) > 0)) return false;
+        if (_branchTableStatusFilter === 'unmapped' && !(b.check_mode === 'hikconnect' && !(b.device_serial || '').trim())) return false;
+        if (!q) return true;
+        const hay = `${b.short_name || ''} ${b.recap_name || ''} ${b.region_group || ''} ${b.device_serial || ''} ${b.isapi_host || ''} ${b.check_mode || ''} ${b.id || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (countEl) {
+        countEl.textContent = filtered.length === totalNvrs
+          ? `Total: ${totalNvrs} NVR`
+          : `Menampilkan ${filtered.length} dari ${totalNvrs} NVR`;
+      }
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--muted);">Tidak ada NVR yang cocok dengan pencarian "${String(_branchTableSearchQuery).replace(/</g, '&lt;')}".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ b, origIdx: i }) => {
         const targetInfo = b.check_mode === 'hikconnect'
           ? (b.device_serial ? `<b>${b.device_serial}</b>` : '<span style="color:var(--amber)">Belum dipetakan</span>')
           : (b.check_mode === 'isapi'
@@ -3724,21 +3961,71 @@
 
     function renderLogsTable(logs) {
       const tbody = document.getElementById('logsTableBody');
+      const clearBtn = document.getElementById('btnClearAllLogs');
+      if (clearBtn) clearBtn.disabled = !logs || !logs.length;
       if (!logs || !logs.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">Belum ada riwayat pengecekan.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted)">Belum ada riwayat pengecekan.</td></tr>';
         return;
       }
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       tbody.innerHTML = logs.map(l => `
         <tr>
-          <td>${l.checked_at.replace('T', ' ')}</td>
-          <td>${l.trigger_source}</td>
+          <td>${esc(String(l.checked_at || '').replace('T', ' '))}</td>
+          <td>${esc(l.trigger_source)}</td>
           <td>${l.total_cameras}</td>
           <td style="color:#6ee7b7">${l.total_online}</td>
           <td style="color:#fca5a5">${l.total_offline}</td>
           <td>${l.temuan_count} Temuan / ${l.pending_count} Pending / ${l.selesai_count} Selesai</td>
-          <td>${l.wa_sent ? `<span class="badge badge-green">Terkirim</span>` : (l.wa_status ? `<span class="badge badge-red">${l.wa_status}</span>` : '-')}</td>
+          <td>${l.wa_sent ? `<span class="badge badge-green">Terkirim</span>` : (l.wa_status ? `<span class="badge badge-red">${esc(l.wa_status)}</span>` : '-')}</td>
+          <td style="text-align:center;">
+            <button type="button" class="btn-icon-del" onclick="deleteCheckLog(${Number(l.id)})" title="Hapus riwayat ini" aria-label="Hapus riwayat ini">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </td>
         </tr>
       `).join('');
+    }
+
+    async function deleteCheckLog(logId) {
+      if (!confirm('Hapus baris riwayat pengecekan ini?')) return;
+      try {
+        const res = await fetch('/api/logs/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: logId })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast('❌ ' + (data.error || 'Gagal menghapus riwayat'), true);
+          return;
+        }
+        if (dashboardState) dashboardState.logs = data.logs || [];
+        renderLogsTable(data.logs || []);
+        showToast('🗑️ Riwayat pengecekan berhasil dihapus.');
+      } catch (e) {
+        showToast('❌ Error menghapus riwayat: ' + e.message, true);
+      }
+    }
+
+    async function clearAllCheckLogs() {
+      if (!confirm('Yakin ingin menghapus SEMUA daftar riwayat pengecekan & pengiriman WhatsApp?')) return;
+      try {
+        const res = await fetch('/api/logs/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clear_all: true })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast('❌ ' + (data.error || 'Gagal menghapus semua riwayat'), true);
+          return;
+        }
+        if (dashboardState) dashboardState.logs = data.logs || [];
+        renderLogsTable(data.logs || []);
+        showToast(`🗑️ ${data.deleted || 0} riwayat pengecekan berhasil dihapus.`);
+      } catch (e) {
+        showToast('❌ Error menghapus semua riwayat: ' + e.message, true);
+      }
     }
 
     async function runCheckAll(sendWa = false) {
@@ -4419,7 +4706,7 @@
     async function loadHikDevicesInModal() {
       const btn = document.getElementById('btnModalPickHik');
       const box = document.getElementById('modalHikPickerBox');
-      const sel = document.getElementById('modalHikDeviceSelect');
+      const filterInp = document.getElementById('modalHikFilterInput');
       btn.disabled = true;
       btn.textContent = '⏳ Memuat...';
       try {
@@ -4439,19 +4726,11 @@
           showToast('Tidak ada perangkat NVR ditemukan di akun Hik-Connect.', true);
           return;
         }
-        sel.innerHTML = '<option value="">-- Pilih NVR dari daftar --</option>' + _modalHikDevicesCache.map(d => {
-          const instCh = (d.installed_channels && d.installed_channels.length) ? d.installed_channels : (d.all_channels || []);
-          const allChCount = (d.all_channels || []).length;
-          const onCnt = instCh.filter(ch => d.channels && d.channels[ch]).length;
-          const mapped = (dashboardState.branches || []).find(b =>
-            (b.device_serial || '').split(',').map(s => s.trim()).includes(d.serial)
-          );
-          const tag = mapped ? ` [Sudah di: ${mapped.short_name}]` : ' [Belum terpasang]';
-          const slotInfo = allChCount && allChCount !== instCh.length ? `${instCh.length} Cam Aktif / ${allChCount} Slot` : `${instCh.length} Cam`;
-          return `<option value="${d.serial}">${d.name} — SN: ${d.serial} (${slotInfo}, ON:${onCnt})${tag}</option>`;
-        }).join('');
+        if (filterInp) filterInp.value = '';
+        renderModalHikChecklist();
+        renderSelectedNvrList();
         box.style.display = 'block';
-        showToast(`✅ Ditemukan ${_modalHikDevicesCache.length} NVR di Hik-Connect.`);
+        showToast(`✅ Ditemukan ${_modalHikDevicesCache.length} NVR di Hik-Connect. Centang 1 atau lebih NVR.`);
       } catch (e) {
         showToast('Error Hik-Connect: ' + e.message, true);
       } finally {
@@ -4460,27 +4739,202 @@
       }
     }
 
-    function applyPickedHikDevice() {
-      const serial = document.getElementById('modalHikDeviceSelect').value;
-      if (!serial) return;
-      const dev = _modalHikDevicesCache.find(d => d.serial === serial);
-      if (!dev) return;
-      document.getElementById('editBrSerial').value = dev.serial;
-      const chList = (dev.installed_channels && dev.installed_channels.length)
+    function parseModalSerials() {
+      const raw = (document.getElementById('editBrSerial').value || '').trim();
+      if (!raw) return [];
+      const out = [];
+      const seen = new Set();
+      raw.split(',').forEach(part => {
+        const s = part.trim();
+        if (s && !seen.has(s)) {
+          seen.add(s);
+          out.push(s);
+        }
+      });
+      return out;
+    }
+
+    function getHikDeviceChannelList(dev) {
+      if (!dev) return [];
+      return (dev.installed_channels && dev.installed_channels.length)
         ? dev.installed_channels
         : (dev.all_channels || []);
-      if (dev.all_channels && dev.all_channels.length) {
-        document.getElementById('editBrNvrTotalSlots').value = dev.all_channels.length;
+    }
+
+    function renderSelectedNvrList() {
+      const box = document.getElementById('modalSelectedNvrBox');
+      const listEl = document.getElementById('modalSelectedNvrList');
+      const cntEl = document.getElementById('modalSelectedNvrCount');
+      const metaEl = document.getElementById('modalSelectedNvrMeta');
+      if (!box || !listEl || !cntEl) return;
+
+      const serials = parseModalSerials();
+      cntEl.textContent = String(serials.length);
+      if (!serials.length) {
+        box.style.display = 'none';
+        listEl.innerHTML = '';
+        if (metaEl) metaEl.textContent = '';
+        return;
       }
-      if (chList.length) {
-        document.getElementById('editBrChannels').value = compressChannels(chList);
+
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let totalCams = 0;
+      let totalSlots = 0;
+      let matchedCount = 0;
+
+      listEl.innerHTML = serials.map((sn, idx) => {
+        const dev = _modalHikDevicesCache.find(d => d.serial === sn);
+        const chList = getHikDeviceChannelList(dev);
+        const slots = dev && dev.all_channels ? dev.all_channels.length : 0;
+        if (dev) {
+          matchedCount++;
+          totalCams += chList.length;
+          totalSlots += slots;
+        }
+        const label = dev
+          ? `${esc(dev.name || sn)} · <code>${esc(sn)}</code> (${chList.length}/${slots || chList.length})`
+          : `<code>${esc(sn)}</code>`;
+        const safeJsSn = sn.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<span class="hik-selected-chip">
+          <span style="color:#93c5fd; font-weight:700;">#${idx + 1}</span>
+          <span>${label}</span>
+          <button type="button" class="hik-chip-rm" onclick="removeSelectedHikSerial('${safeJsSn}')" title="Hapus ${esc(sn)} dari daftar pilihan">✕</button>
+        </span>`;
+      }).join('');
+
+      if (metaEl) {
+        metaEl.textContent = matchedCount > 0
+          ? `· Total ${totalCams} Cam / ${totalSlots} Slot`
+          : '';
+      }
+      box.style.display = 'block';
+    }
+
+    function renderModalHikChecklist() {
+      const container = document.getElementById('modalHikDeviceChecklist');
+      if (!container) return;
+      const q = ((document.getElementById('modalHikFilterInput') || {}).value || '').trim().toLowerCase();
+      const selectedSet = new Set(parseModalSerials());
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      const filtered = _modalHikDevicesCache.filter(d => {
+        if (!q) return true;
+        return String(d.name || '').toLowerCase().includes(q) || String(d.serial || '').toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = '<div style="padding:10px; text-align:center; color:var(--muted); font-size:0.76rem;">Tidak ada NVR yang cocok dengan pencarian.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(d => {
+        const instCh = getHikDeviceChannelList(d);
+        const allChCount = (d.all_channels || []).length;
+        const onCnt = instCh.filter(ch => d.channels && d.channels[ch]).length;
+        const devSnUpper = String(d.serial || '').trim().toUpperCase();
+        const mapped = (dashboardState.branches || []).find(b =>
+          (b.device_serial || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean).includes(devSnUpper)
+        );
+        const isChecked = selectedSet.has(d.serial);
+        const tag = mapped
+          ? `<span style="color:#fbbf24;">[Sudah di: ${esc(mapped.short_name)}]</span>`
+          : `<span style="color:#34d399;">[Belum terpasang]</span>`;
+        const slotInfo = allChCount && allChCount !== instCh.length
+          ? `${instCh.length} Cam Aktif / ${allChCount} Slot`
+          : `${instCh.length} Cam`;
+        const safeJsSn = String(d.serial || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<label class="hik-check-item ${isChecked ? 'is-selected' : ''}">
+          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleHikDeviceInSelection('${safeJsSn}')" style="width:auto; margin:2px 0 0; cursor:pointer;" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:600; color:#f8fafc;">${esc(d.name)} <span style="color:#93c5fd; font-weight:500;">(${esc(d.serial)})</span></div>
+            <div style="font-size:0.72rem; color:#94a3b8; margin-top:2px;">${slotInfo}, ON:${onCnt} · ${tag}</div>
+          </div>
+        </label>`;
+      }).join('');
+    }
+
+    function applySelectionStatsToBranchFields(serials) {
+      const matched = serials
+        .map(sn => _modalHikDevicesCache.find(d => d.serial === sn))
+        .filter(Boolean);
+      if (!matched.length) return;
+
+      let totalSlots = 0;
+      let totalCamCount = 0;
+      matched.forEach(dev => {
+        const chList = getHikDeviceChannelList(dev);
+        totalCamCount += chList.length;
+        totalSlots += (dev.all_channels && dev.all_channels.length) ? dev.all_channels.length : chList.length;
+      });
+
+      if (totalSlots > 0) {
+        document.getElementById('editBrNvrTotalSlots').value = totalSlots;
+      }
+      if (matched.length === 1) {
+        const chList = getHikDeviceChannelList(matched[0]);
+        if (chList.length) {
+          document.getElementById('editBrChannels').value = compressChannels(chList);
+          updateBranchChannelPreview();
+        }
+      } else if (totalCamCount > 0) {
+        document.getElementById('editBrChannels').value = `1-${totalCamCount}`;
         updateBranchChannelPreview();
       }
+
       if (document.getElementById('editBrIsNew').value === '1') {
         const shortInp = document.getElementById('editBrShort');
         const recapInp = document.getElementById('editBrRecap');
-        if (!shortInp.value.trim()) shortInp.value = (dev.name || dev.serial).toUpperCase();
-        if (!recapInp.value.trim()) recapInp.value = dev.name || dev.serial;
+        const firstDev = matched[0];
+        if (!shortInp.value.trim()) shortInp.value = (firstDev.name || firstDev.serial).toUpperCase();
+        if (!recapInp.value.trim()) recapInp.value = firstDev.name || firstDev.serial;
+      }
+    }
+
+    function setModalSelectedSerials(serials, updateStats = true) {
+      document.getElementById('editBrSerial').value = serials.join(', ');
+      if (updateStats) applySelectionStatsToBranchFields(serials);
+      renderSelectedNvrList();
+      renderModalHikChecklist();
+    }
+
+    function toggleHikDeviceInSelection(serial) {
+      const serials = parseModalSerials();
+      const idx = serials.indexOf(serial);
+      if (idx >= 0) {
+        serials.splice(idx, 1);
+      } else {
+        serials.push(serial);
+      }
+      setModalSelectedSerials(serials, true);
+    }
+
+    function removeSelectedHikSerial(serial) {
+      const serials = parseModalSerials().filter(s => s !== serial);
+      setModalSelectedSerials(serials, true);
+    }
+
+    function selectAllFilteredHikDevices() {
+      const q = ((document.getElementById('modalHikFilterInput') || {}).value || '').trim().toLowerCase();
+      const serials = parseModalSerials();
+      const seen = new Set(serials);
+      _modalHikDevicesCache.forEach(d => {
+        const match = !q || String(d.name || '').toLowerCase().includes(q) || String(d.serial || '').toLowerCase().includes(q);
+        if (match && d.serial && !seen.has(d.serial)) {
+          seen.add(d.serial);
+          serials.push(d.serial);
+        }
+      });
+      setModalSelectedSerials(serials, true);
+    }
+
+    function clearAllSelectedHikDevices() {
+      setModalSelectedSerials([], false);
+    }
+
+    function onManualSerialInput() {
+      renderSelectedNvrList();
+      if (document.getElementById('modalHikPickerBox').style.display !== 'none') {
+        renderModalHikChecklist();
       }
     }
 
@@ -4512,6 +4966,7 @@
       document.getElementById('editBrChannels').value = pf.channels || (pf.totalCh ? `1-${pf.totalCh}` : '1-16');
       document.getElementById('brAgentIdPreview').textContent = '(otomatis dari nama cabang saat disimpan)';
       document.getElementById('modalHikPickerBox').style.display = 'none';
+      renderSelectedNvrList();
       document.getElementById('editBrCheckNow').checked = true;
       document.getElementById('btnDeleteBranch').style.display = 'none';
       document.getElementById('btnSaveBranch').textContent = '➕ Simpan & Tambah NVR Branch';
@@ -4548,6 +5003,7 @@
       document.getElementById('editBrChannels').value = compressChannels(br.active_channels);
       document.getElementById('brAgentIdPreview').textContent = br.id;
       document.getElementById('modalHikPickerBox').style.display = 'none';
+      renderSelectedNvrList();
       document.getElementById('editBrCheckNow').checked = false;
       document.getElementById('btnDeleteBranch').style.display = 'inline-flex';
       document.getElementById('btnSaveBranch').textContent = 'Simpan Konfigurasi Cabang';
@@ -5060,6 +5516,134 @@
     }
 
     // Hik-Connect Raw Auto-Discovery
+    let _lastDiscoverResult = null;
+    let _discoverSearchQuery = '';
+    let _discoverStatusFilter = 'all';
+
+    function setDiscoverSearchQuery(q) {
+      _discoverSearchQuery = String(q || '');
+      const inp = document.getElementById('discoverSearchInput');
+      if (inp && inp.value !== _discoverSearchQuery) inp.value = _discoverSearchQuery;
+      const clr = document.getElementById('discoverSearchClear');
+      if (clr) clr.style.display = _discoverSearchQuery.trim() ? 'inline-flex' : 'none';
+      renderDiscoverTableRows();
+    }
+
+    function setDiscoverStatusFilter(mode) {
+      _discoverStatusFilter = mode || 'all';
+      const map = {
+        all: 'discFilterAll',
+        unmapped: 'discFilterUnmapped',
+        mapped: 'discFilterMapped'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', k === _discoverStatusFilter);
+      });
+      renderDiscoverTableRows();
+    }
+
+    function renderDiscoverTableRows() {
+      const tbody = document.getElementById('discoverTableBody');
+      const countEl = document.getElementById('discoverSearchCount');
+      if (!tbody || !_lastDiscoverResult) return;
+
+      const { devices, accountId } = _lastDiscoverResult;
+      const branches = (dashboardState && dashboardState.branches) ? dashboardState.branches : [];
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const q = _discoverSearchQuery.trim().toLowerCase();
+
+      const enriched = (devices || []).map(d => {
+        const devSnUpper = String(d.serial || '').trim().toUpperCase();
+        const mappedBranches = branches.filter(b =>
+          (b.device_serial || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean).includes(devSnUpper)
+        );
+        return { d, mappedBranches };
+      });
+
+      const filtered = enriched.filter(({ d, mappedBranches }) => {
+        if (_discoverStatusFilter === 'unmapped' && mappedBranches.length > 0) return false;
+        if (_discoverStatusFilter === 'mapped' && mappedBranches.length === 0) return false;
+        if (!q) return true;
+        const mappedNames = mappedBranches.map(b => `${b.short_name || ''} ${b.recap_name || ''}`).join(' ');
+        const hay = `${d.name || ''} ${d.type || ''} ${d.serial || ''} ${mappedNames}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (countEl) {
+        countEl.textContent = filtered.length === enriched.length
+          ? `${enriched.length} NVR`
+          : `Menampilkan ${filtered.length} dari ${enriched.length} NVR`;
+      }
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--muted);">Tidak ada perangkat NVR yang cocok dengan pencarian "${esc(_discoverSearchQuery)}".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ d, mappedBranches }) => {
+        const instCh = (d.installed_channels && d.installed_channels.length) ? d.installed_channels : (d.all_channels || []);
+        const allChCount = (d.all_channels || []).length;
+        const onCnt = instCh.filter(ch => d.channels && d.channels[ch]).length;
+        const totalCh = instCh.length;
+        const mappedBadge = mappedBranches.length
+          ? `<div style="font-size:0.74rem;color:#6ee7b7;margin-top:3px;">✅ Terpasang di: <b>${mappedBranches.map(b => esc(b.short_name)).join(', ')}</b></div>`
+          : `<div style="font-size:0.74rem;color:var(--amber);margin-top:3px;">Belum dipasangkan</div>`;
+        const safeDevName = (d.name || d.serial).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeSerialJs = String(d.serial || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeAccJs = String(accountId || 'default').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const chRange = compressChannels(instCh);
+        const chLabel = allChCount && allChCount !== totalCh
+          ? `<b>${totalCh} Cam Aktif</b> (ON: ${onCnt})<br/><span style="color:var(--muted);font-size:0.74rem;">NVR ${allChCount} Slot</span>`
+          : `<b>${totalCh} Cam</b> (ON: ${onCnt})`;
+        return `
+          <tr>
+            <td><b>${esc(d.name)}</b><br/><span style="color:var(--muted);font-size:0.76rem">${esc(d.type)}</span>${mappedBadge}</td>
+            <td><code>${esc(d.serial)}</code></td>
+            <td>${chLabel}</td>
+            <td>
+              <button class="btn-sm btn-wa" onclick="openAddBranchModal({ serial: '${safeSerialJs}', name: '${safeDevName}', channels: '${chRange}', totalCh: ${totalCh}, nvrSlots: ${allChCount}, account_id: '${safeAccJs}' })">➕ Branch Baru</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderDiscoverResultBox() {
+      const box = document.getElementById('discoverResultBox');
+      if (!box || !_lastDiscoverResult || box.style.display === 'none') return;
+      const { deviceCount } = _lastDiscoverResult;
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (!document.getElementById('discoverTableBody')) {
+        box.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <div style="color:#6ee7b7;" id="discoverSummaryText">✅ Ditemukan ${deviceCount} perangkat NVR/DVR di akun Hik-Connect:</div>
+            <div id="discoverSearchCount" class="text-xs text-zinc-400 font-medium"></div>
+          </div>
+          <div class="dyn-surface rounded-xl border border-white/10 bg-zinc-900/80 p-2.5 mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="relative flex-1 min-w-[220px]">
+              <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="discoverSearchInput" value="${esc(_discoverSearchQuery)}" oninput="setDiscoverSearchQuery(this.value)" placeholder="Cari NVR keseluruhan (nama NVR, tipe, Serial Number, atau cabang)..." style="padding-left:34px; padding-right:28px; height:35px; font-size:0.81rem; border-radius:9px;" />
+              <button type="button" id="discoverSearchClear" onclick="setDiscoverSearchQuery('')" style="display:${_discoverSearchQuery.trim() ? 'inline-flex' : 'none'}; position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:2px 6px; border:none; background:transparent; color:#94a3b8; font-size:0.9rem; box-shadow:none;">×</button>
+            </div>
+            <div class="flex items-center gap-1 rounded-xl bg-black/25 p-1 border border-white/10 flex-wrap">
+              <button type="button" class="dyn-chip ${_discoverStatusFilter === 'all' ? 'active' : ''} px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent" id="discFilterAll" onclick="setDiscoverStatusFilter('all')">Semua</button>
+              <button type="button" class="dyn-chip ${_discoverStatusFilter === 'unmapped' ? 'active' : ''} px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent" id="discFilterUnmapped" onclick="setDiscoverStatusFilter('unmapped')">Belum Dipasangkan</button>
+              <button type="button" class="dyn-chip ${_discoverStatusFilter === 'mapped' ? 'active' : ''} px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent" id="discFilterMapped" onclick="setDiscoverStatusFilter('mapped')">Sudah Terpasang</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Nama NVR di Hik-Connect</th><th>Serial Number</th><th>Channel Terbaca</th><th>Aksi</th></tr></thead>
+            <tbody id="discoverTableBody"></tbody>
+          </table>
+        `;
+      } else {
+        const sumEl = document.getElementById('discoverSummaryText');
+        if (sumEl) sumEl.textContent = `✅ Ditemukan ${deviceCount} perangkat NVR/DVR di akun Hik-Connect:`;
+      }
+      renderDiscoverTableRows();
+    }
+
     async function discoverHikConnect() {
       const btn = document.getElementById('btnDiscover');
       const box = document.getElementById('discoverResultBox');
@@ -5077,54 +5661,18 @@
         });
         const data = await res.json();
         if (!data.ok) {
+          _lastDiscoverResult = null;
           box.innerHTML = `<div style="color:#fca5a5">⚠️ ${data.error}</div>`;
           return;
         }
-        const rows = data.devices.map(d => {
-          const instCh = (d.installed_channels && d.installed_channels.length) ? d.installed_channels : (d.all_channels || []);
-          const allChCount = (d.all_channels || []).length;
-          const onCnt = instCh.filter(ch => d.channels && d.channels[ch]).length;
-          const totalCh = instCh.length;
-          const mappedBranch = dashboardState.branches.find(b =>
-            (b.device_serial || '').split(',').map(s => s.trim()).includes(d.serial)
-          );
-          const branchOpts = '<option value="">-- Pilih Cabang --</option>' + dashboardState.branches
-            .map(b => {
-              const sel = mappedBranch && mappedBranch.id === b.id ? ' selected' : '';
-              return `<option value="${b.id}"${sel}>${b.short_name} (${b.total_cameras} Cam)</option>`;
-            })
-            .join('');
-          const mappedBadge = mappedBranch
-            ? `<div style="font-size:0.74rem;color:#6ee7b7;margin-top:3px;">✅ Terpasang di: <b>${mappedBranch.short_name}</b></div>`
-            : `<div style="font-size:0.74rem;color:var(--amber);margin-top:3px;">Belum dipasangkan</div>`;
-          const safeDevName = (d.name || d.serial).replace(/'/g, "\\'");
-          const chRange = compressChannels(instCh);
-          const chLabel = allChCount && allChCount !== totalCh
-            ? `<b>${totalCh} Cam Aktif</b> (ON: ${onCnt})<br/><span style="color:var(--muted);font-size:0.74rem;">NVR ${allChCount} Slot</span>`
-            : `<b>${totalCh} Cam</b> (ON: ${onCnt})`;
-          return `
-            <tr>
-              <td><b>${d.name}</b><br/><span style="color:var(--muted);font-size:0.76rem">${d.type}</span>${mappedBadge}</td>
-              <td><code>${d.serial}</code></td>
-              <td>${chLabel}</td>
-              <td>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <select id="mapSel_${d.serial}">${branchOpts}</select>
-                  <button class="btn-sm btn-primary" onclick="quickAssignSerial('${d.serial}', '${selectedAccId}')">Pasangkan</button>
-                  <button class="btn-sm btn-wa" onclick="openAddBranchModal({ serial: '${d.serial}', name: '${safeDevName}', channels: '${chRange}', totalCh: ${totalCh}, nvrSlots: ${allChCount}, account_id: '${selectedAccId}' })">➕ Branch Baru</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-        box.innerHTML = `
-          <div style="color:#6ee7b7; margin-bottom:8px;">✅ Ditemukan ${data.device_count} perangkat NVR/DVR di akun Hik-Connect:</div>
-          <table>
-            <thead><tr><th>Nama NVR di Hik-Connect</th><th>Serial Number</th><th>Channel Terbaca</th><th>Pasangkan ke Cabang TCI</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-        `;
+        _lastDiscoverResult = {
+          devices: data.devices || [],
+          deviceCount: data.device_count || (data.devices || []).length,
+          accountId: selectedAccId
+        };
+        renderDiscoverResultBox();
       } catch (e) {
+        _lastDiscoverResult = null;
         box.innerHTML = `<div style="color:#fca5a5">Error: ${e.message}</div>`;
       } finally {
         btn.disabled = false;
@@ -8432,7 +8980,13 @@
       }
     }
 
-    loadDashboard();
+    const _initialTabId = getSavedActiveTabId();
+    applyActiveTabUi(_initialTabId, null);
+    loadDashboard().then(() => {
+      loadTabSpecificData(_initialTabId);
+    }).catch(() => {
+      loadTabSpecificData(_initialTabId);
+    });
   </script>
 </body>
 </html>

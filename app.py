@@ -76,8 +76,10 @@ from database import (
     DATA_DIR,
     DB_PATH,
     apply_branch_scan_result,
+    clear_check_logs,
     clear_weekly_snapshots,
     delete_branch,
+    delete_check_log,
     delete_daily_branch_snapshot,
     generate_historical_archive_for_date,
     get_all_branches_with_cameras,
@@ -1203,6 +1205,26 @@ def dispatch_api_request(
         else:
             info = tunnel_manager.start(_SERVER_BOUND_PORT)
         return 200, {"ok": True, "online_info": info}
+
+    if method == "POST" and path == "/api/logs/delete":
+        try:
+            if bool(body.get("clear_all", False)):
+                deleted = clear_check_logs(db_path=db_path)
+            else:
+                raw_id = body.get("id")
+                try:
+                    log_id = int(raw_id)
+                except (TypeError, ValueError):
+                    return 400, {"ok": False, "error": "ID riwayat tidak valid."}
+                if log_id <= 0:
+                    return 400, {"ok": False, "error": "ID riwayat tidak valid."}
+                deleted = delete_check_log(log_id, db_path=db_path)
+                if deleted == 0:
+                    return 404, {"ok": False, "error": "Riwayat pengecekan tidak ditemukan."}
+            logs = get_recent_logs(limit=15, db_path=db_path)
+            return 200, {"ok": True, "deleted": deleted, "logs": logs}
+        except Exception as exc:
+            return 400, {"ok": False, "error": str(exc)}
 
     if method == "POST" and path == "/api/check":
         send_wa = bool(body.get("send_wa", False))

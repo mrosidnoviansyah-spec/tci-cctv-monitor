@@ -22,7 +22,7 @@ from checkers import (
     parse_hikvision_isapi_input_proxy_xml,
     smart_auto_match_and_apply,
 )
-from database import apply_branch_scan_result, init_db
+from database import apply_branch_scan_result, get_recent_logs, init_db, record_check_log
 from report_formatter import build_daily_report
 
 
@@ -469,6 +469,28 @@ SELESAI :
         assert "data:image/png;base64," in ep_res["html_preview"]
         assert ep_res["to_list"] == ["ng@transconindonesia.com"]
         assert ep_res["cc_list"] == ["ariffaahmad@transcon.id"]
+
+        # Verify check_logs single delete & clear all
+        lid1 = record_check_log("Test 1", s1, wa_sent=True, wa_status="OK", db_path=test_db)
+        lid2 = record_check_log("Test 2", s1, wa_sent=False, wa_status="", db_path=test_db)
+        assert len(get_recent_logs(limit=10, db_path=test_db)) == 2
+
+        st_ld1, ld1_res = dispatch_api_request(
+            "POST", "/api/logs/delete", {}, {}, {"id": lid1}, db_path=test_db
+        )
+        assert st_ld1 == 200 and ld1_res["ok"] is True and ld1_res["deleted"] == 1
+        assert [r["id"] for r in ld1_res["logs"]] == [lid2]
+
+        st_ld_miss, _ = dispatch_api_request(
+            "POST", "/api/logs/delete", {}, {}, {"id": lid1}, db_path=test_db
+        )
+        assert st_ld_miss == 404
+
+        st_ld_all, ld_all_res = dispatch_api_request(
+            "POST", "/api/logs/delete", {}, {}, {"clear_all": True}, db_path=test_db
+        )
+        assert st_ld_all == 200 and ld_all_res["ok"] is True and ld_all_res["deleted"] == 1
+        assert ld_all_res["logs"] == []
 
         # Initialize the main production DB so it's ready immediately on first launch
         init_db()

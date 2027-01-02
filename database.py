@@ -1361,6 +1361,26 @@ def get_recent_logs(limit: int = 20, db_path: str = DB_PATH) -> List[Dict[str, A
     return [dict(r) for r in rows]
 
 
+def delete_check_log(log_id: int, db_path: str = DB_PATH) -> int:
+    """Deletes a single check log entry by id and returns deleted row count."""
+    conn = get_conn(db_path)
+    with conn:
+        cur = conn.execute("DELETE FROM check_logs WHERE id = ?", (int(log_id),))
+        deleted = int(cur.rowcount or 0)
+    conn.close()
+    return deleted
+
+
+def clear_check_logs(db_path: str = DB_PATH) -> int:
+    """Deletes all entries from check_logs and returns deleted row count."""
+    conn = get_conn(db_path)
+    with conn:
+        cur = conn.execute("DELETE FROM check_logs")
+        deleted = int(cur.rowcount or 0)
+    conn.close()
+    return deleted
+
+
 # ==============================================================================
 # Weekly Percentage Recap & Chart Analytics
 # ==============================================================================
